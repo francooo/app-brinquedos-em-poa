@@ -84,8 +84,13 @@ const { places } = await (await fetch(`${SITE}/places`)).json();
 assert.equal(places[0].name, name);
 assert.ok(places[0].mapX !== null);
 
-await run(`document.getElementById('discover').click()`);
-await statusIs('A busca automática ainda não foi configurada.');
+// A resposta da coleta é simulada: o teste não pode depender de serviços externos.
+await run(`{
+  const original = window.fetch;
+  window.fetch = (url, init) => String(url).endsWith('/curation/discovery') ? Promise.resolve(Response.json({ created: 3, matched: 1 })) : original(url, init);
+  document.getElementById('discover').click();
+}`);
+await statusIs('3 lugares novos publicados; 1 já estavam no app.');
 assert.deepEqual(problems, []);
 console.log('Curadoria: fluxo completo aprovado.');
 process.exit(0);
