@@ -1,0 +1,107 @@
+{
+  "$schema": "https://designtokens.org/format/",
+  "name": "Brinca POA Design Tokens v3",
+  "color": {
+    "cream": {
+      "value": "#FFF8E7",
+      "type": "color",
+      "comment": "Fundo principal"
+    },
+    "parkgreen": {
+      "value": "#22C55E",
+      "type": "color"
+    },
+    "parkgreen-light": {
+      "value": "#8AC926",
+      "type": "color"
+    },
+    "sunyellow": {
+      "value": "#FFB703",
+      "type": "color"
+    },
+    "sunorange": {
+      "value": "#FF8500",
+      "type": "color"
+    },
+    "skyblue": {
+      "value": "#00BBF9",
+      "type": "color"
+    },
+    "coral": {
+      "value": "#FF5A76",
+      "type": "color"
+    },
+    "pink": {
+      "value": "#F15BB5",
+      "type": "color"
+    },
+    "purple": {
+      "value": "#9B5DE5",
+      "type": "color"
+    },
+    "lime": {
+      "value": "#8AC926",
+      "type": "color"
+    },
+    "ink": {
+      "value": "#1E1B4B",
+      "type": "color"
+    },
+    "muted": {
+      "value": "#6B7280",
+      "type": "color"
+    },
+    "line": {
+      "value": "#FDE68A",
+      "type": "color"
+    },
+    "card-border": {
+      "value": "#FFE4F1",
+      "type": "color"
+    }
+  },
+  "gradient": {
+    "free": {
+      "value": "linear-gradient(135deg,#22C55E,#8AC926)"
+    },
+    "paid": {
+      "value": "linear-gradient(135deg,#FFB703,#FF8500)"
+    },
+    "primary": {
+      "value": "linear-gradient(135deg,#00BBF9,#9B5DE5)"
+    },
+    "cta": {
+      "value": "linear-gradient(135deg,#9B5DE5,#F15BB5 60%,#FF5A76)"
+    },
+    "verify": {
+      "value": "linear-gradient(135deg,#F15BB5,#9B5DE5 55%,#00BBF9)"
+    }
+  },
+  "fontFamily": {
+    "display": {
+      "value": "Fredoka, sans-serif"
+    },
+    "sans": {
+      "value": "'Plus Jakarta Sans', sans-serif"
+    }
+  },
+  "borderRadius": {
+    "card": "26px",
+    "input": "16px",
+    "sheet-top": "30px",
+    "full": "999px"
+  },
+  "boxShadow": {
+    "card": {
+      "value": "0 12px 30px -10px rgba(155,93,229,.22), 0 6px 16px -6px rgba(241,91,181,.16)"
+    },
+    "float": {
+      "value": "0 20px 42px -12px rgba(155,93,229,.35), 0 8px 18px -6px rgba(255,91,118,.25)"
+    }
+  },
+  "animation": {
+    "popIn": "scale .97→1 + fade",
+    "floatSlow": "translateY ±9px + rotate ±2deg, 3-4.5s infinite",
+    "pinPulse": "anel 1→1.9, 1.3s infinite"
+  }
+}

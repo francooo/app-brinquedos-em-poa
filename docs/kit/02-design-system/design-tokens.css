@@ -1,0 +1,16 @@
+:root{
+  --cream:#FFF8E7; --green:#22C55E; --green-light:#8AC926; --sun:#FFB703; --orange:#FF8500;
+  --sky:#00BBF9; --coral:#FF5A76; --pink:#F15BB5; --purple:#9B5DE5; --lime:#8AC926;
+  --ink:#1E1B4B; --muted:#6B7280; --line:#FDE68A; --card-border:#FFE4F1;
+  --grad-free:linear-gradient(135deg,#22C55E,#8AC926);
+  --grad-paid:linear-gradient(135deg,#FFB703,#FF8500);
+  --grad-primary:linear-gradient(135deg,#00BBF9,#9B5DE5);
+  --grad-cta:linear-gradient(135deg,#9B5DE5,#F15BB5 60%,#FF5A76);
+  --grad-verify:linear-gradient(135deg,#F15BB5,#9B5DE5 55%,#00BBF9);
+  --font-display:'Fredoka',sans-serif; --font-sans:'Plus Jakarta Sans',sans-serif;
+  --shadow-card:0 12px 30px -10px rgba(155,93,229,.22),0 6px 16px -6px rgba(241,91,181,.16);
+  --shadow-float:0 20px 42px -12px rgba(155,93,229,.35),0 8px 18px -6px rgba(255,91,118,.25);
+  --radius-card:26px; --radius-input:16px; --radius-full:999px;
+}
+.font-display{font-family:var(--font-display)} body{font-family:var(--font-sans);background:var(--cream);color:var(--ink)}
+button:active{transform:scale(.95)}

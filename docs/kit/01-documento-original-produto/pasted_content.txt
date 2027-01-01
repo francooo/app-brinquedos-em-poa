@@ -1,0 +1,111 @@
+🎡 Brinca POA — Pesquisa de Mercado, Diferenciais & Design System
+Documento de Produto & Design Região-alvo: Porto Alegre, Rio Grande do Sul (Todos os bairros) Última atualização: Janeiro de 2027
+1. Visão Geral do Produto
+O Brinca POA é um aplicativo mobile focado em ajudar famílias de Porto Alegre a encontrar, filtrar e escolher parques, pracinhas gratuitas e espaços infantis pagos (parques indoor, trampolins, espaços kids em shoppings e cafés) em todos os bairros da cidade.
+O aplicativo elimina a fricção de procurar informações dispersas em blogs, redes sociais ou mapas genéricos, unificando tudo em uma experiência visual alegre, acolhedora e prática — com descoberta contínua de novos locais alimentada em segundo plano pela ferramenta Firecrawl.
+2. Pesquisa de Mercado & Evidências
+A análise foi dividida entre iniciativas locais (Porto Alegre / RS) e referências internacionais (benchmarks de produto) para mapear lacunas de mercado e oportunidades claras de posicionamento.
+2.1. Cenário Local (Porto Alegre - RS)
+Atualmente, não existe um aplicativo mobile ou web consolidado dedicado exclusivamente a catalogar todos os parques gratuitos e pagos para crianças, bairro a bairro, em Porto Alegre. As opções encontradas são fragmentadas:
+Iniciativa
+Formato
+Foco Principal
+Limitação frente ao Brinca POA
+Mini a Pé
+App / Web
+Percursos lúdicos e experiências guiadas pela cidade para conexão entre pais e filhos.
+Não atua como diretório prático e completo de parques, praças de bairro ou espaços kids pagos.
+Meu Guia Outdoor
+Web
+Eventos fechados, trilhas e acampamentos pagos de aventura para famílias.
+Focado em programação agendada com guia, e não no lazer espontâneo do dia a dia nos bairros.
+Blogs e Portais Locais (ex: guias turísticos e portais da prefeitura)
+Web / Social
+Listas editoriais dos pontos mais famosos (Redenção, Parcão, Germânia, Orla).
+Deixam de fora pracinhas de bairro revitalizadas, espaços indoor pagos e atualizações frequentes.
+
+2.2. Benchmarks Internacionais (Validação de Modelo)
+Fora do Brasil, aplicativos consolidados provam que existe alta demanda recorrente de pais por diretórios especializados de lazer infantil:
+Playground Buddy (Global — iOS/Android): Um dos maiores bancos de dados colaborativos do mundo (+350 mil playgrounds). Oferece mapa, fotos e rotas.
+Evidência de oportunidade: Interface datada, cobertura muito incompleta no Brasil e forte dependência de cadastro manual feito pelos próprios usuários.
+Parquinhos (Portugal — iOS/Web): Referência muito próxima em proposta e usabilidade. Permite encontrar parques próximos e filtrar por comodidades práticas (sombra, banheiro, área cercada, acessibilidade e tipo de brinquedo).
+Evidência de oportunidade: Valida a importância de filtros práticos de infraestrutura que respondem às dúvidas reais dos pais antes de sair de casa.
+3. Pontos de Diferencial Competitivo do Brinca POA
+Com base nas lacunas identificadas, o Brinca POA se diferencia em cinco pilares estratégicos:
+3.1. Cobertura Hiperlocal (Bairro a Bairro)
+Enquanto os guias atuais concentram-se apenas no eixo Redenção – Parcão – Germânia – Orla, o Brinca POA cobre todas as regiões da cidade (Centro Histórico, Zona Sul, Zona Norte, Zona Leste e demais bairros), dando visibilidade tanto às praças públicas de bairro quanto aos espaços comerciais pagos.
+3.2. Curadoria Automatizada e Invisível (Firecrawl em Backend)
+Apps colaborativos sofrem com o problema do "ovo e da galinha" (sem usuários cadastrando locais, o app fica vazio). Com o Firecrawl operando nos bastidores para extrair endereços, horários, valores e novidades de sites e notícias locais, a base se mantém viva e atualizada automaticamente.
+Decisão de UX: Nenhum termo técnico ("Firecrawl", "API" ou "JSON") é exposto ao usuário final. Toda a complexidade é resumida em um único botão amigável no topo da tela: Verificar lugares novos.
+3.3. Filtro Gratuito vs. Pago + Faixa Etária
+A decisão de passeio em família depende diretamente de dois fatores: orçamento disponível e idade da criança (a necessidade de um bebê de 1–2 anos é completamente diferente da de uma criança de 8–10 anos). O app destaca essas duas informações logo nos cards principais.
+3.4. Filtros Práticos para o Dia a Dia dos Pais (Roadmap)
+Inspirado nos melhores benchmarks (Parquinhos), o aplicativo prioriza atributos essenciais na hora de sair de casa:
+Tem banheiro / fraldário?
+Área cercada / segura?
+Tem sombra?
+Brinquedos adaptados (inclusivos)?
+Estacionamento fácil?
+Opções cobertas para dias de chuva?
+3.5. Identidade Visual Acolhedora e Lúdica
+Diferente de diretórios técnicos e frios (como mapas genéricos ou apps com cara de wireframe), o Brinca POA transmite alegria, segurança e leveza — refletindo a experiência de um passeio em família.
+4. Arquitetura de Informação & Usabilidade (UX)
+A navegação foi simplificada para uma Barra Inferior Flutuante (Floating Pill Bottom Bar) com apenas 3 abas, reduzindo a carga cognitiva:
+Explorar (Feed Principal):
+Saudação acolhedora + botão Verificar lugares novos (abre um bottom sheet com progresso amigável e adiciona novidades diretamente na lista).
+Seletor rápido de Bairro de Porto Alegre e barra de busca textual.
+Filtros em pílulas (Todos, Gratuitos, Pagos, Ar Livre, Adaptados, Estacionamento).
+Mapa Interativo:
+Visualização espacial de Porto Alegre com o Lago Guaíba como referência geográfica.
+Pins coloridos pulsantes (verde para gratuitos, amarelo-sol para pagos) com emojis identificadores.
+Mini-card flutuante na base com resumo e atalho direto para os detalhes.
+Favoritos:
+Lista rápida dos parques salvos pela família, com contador dinâmico (badge) na barra inferior.
+Tela de Detalhes do Parque (Contextual):
+Capa vibrante, descrição, faixa etária, avaliação, endereço completo, horário de funcionamento, valores, checklist de estrutura e botões diretos Como chegar e Favoritar.
+5. Design System — Brinca POA
+O Design System foi criado para equilibrar alegria infantil com clareza e legibilidade para os pais.
+5.1. Paleta de Cores
+Token
+Hex
+Uso Principal
+cream (Fundo Principal)
+#FFFDF7
+Fundo acolhedor e quente das telas (substitui o branco frio/cinza).
+parkgreen (Verde Parque)
+#10B981
+Badges de locais Gratuitos, pins gratuitos no mapa e confirmações de estrutura (✓).
+sunyellow (Amarelo Sol)
+#F59E0B
+Badges de locais Pagos, pins pagos no mapa e destaques de avaliação (⭐).
+skyblue (Azul Céu)
+#0EA5E9
+Ações primárias (botão Como chegar, aba Explorar ativa, links e foco de inputs).
+coral (Coral Alegria)
+#F43F5E
+Ações de afeto (Favoritar, badge contador de favoritos e etiqueta NOVO!).
+slate-900 (Texto Principal)
+#0F172A
+Títulos e textos de alto contraste.
+slate-500 (Texto Secundário)
+#64748B
+Descrições curtas, legendas e subtítulos.
+
+Gradientes de Capa (Cards & Detalhes): Cada parque recebe um gradiente vibrante combinando a paleta (ex.: emerald → teal → sky, amber → orange → rose, sky → cyan → emerald) sobreposto por um padrão sutil de bolinhas (dots-pattern) e um emoji expressivo grande.
+5.2. Tipografia
+Títulos & Destaques (font-display): Fredoka (pesos 500, 600, 700) — fonte geométrica arredondada que traz personalidade amigável e lúdica.
+Corpo, UI & Botões (font-sans): Plus Jakarta Sans (pesos 400, 500, 600, 700, 800) — excelente legibilidade em telas mobile, inclusive em tamanhos compactos (10px a 14px).
+5.3. Formas, Bordas & Elevação
+Cards principais: border-radius: 24px (rounded-[24px]) com sombra suave colorida:
+shadow-card: 0 10px 28px -10px rgba(15, 23, 42, 0.12), 0 4px 10px -4px rgba(14, 165, 233, 0.08)
+Botões, Filtros e Badges: formato pílula total (rounded-full).
+Inputs e Seletores: rounded-2xl (16px) com bordas suaves (slate-200) e anel de foco ring-sky-400.
+Barra Inferior Flutuante: estilo glassmorphism (bg-white/95 backdrop-blur-lg), rounded-full e sombra elevada (shadow-floating-bar).
+5.4. Iconografia & Micro-interações
+Ícones de Interface: biblioteca Lucide Icons (traço limpo e consistente).
+Elementos Lúdicos: emojis expressivos grandes nas capas e pins do mapa para identificação visual instantânea pelas crianças e pais.
+Animações:
+popIn: entrada suave de telas e modais com leve escala (0.97 → 1).
+floatSlow: flutuação sutil dos emojis na tela de detalhes e visão geral.
+pin-pulse: pulso contínuo no pin selecionado do mapa.
+Feedback tátil em todos os botões (active:scale-95).

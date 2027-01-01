@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Brinca POA — Protótipo Mobile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FFF8E7; --green:#22C55E; --sun:#FFB703; --sky:#00BBF9; --coral:#FF5A76;
+  --purple:#9B5DE5; --pink:#F15BB5; --lime:#8AC926; --orange:#FF8500;
+  --ink:#1E1B4B; --muted:#6B7280; --line:#FDE68A;
+  --shadow-card:0 12px 30px -10px rgba(155,93,229,.22),0 6px 16px -6px rgba(241,91,181,.16);
+  --shadow-float:0 20px 42px -12px rgba(155,93,229,.35),0 8px 18px -6px rgba(255,91,118,.25);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--cream);color:var(--ink);overflow-x:hidden}
+.font-d{font-family:'Fredoka',sans-serif}
+button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
+button:active{transform:scale(.95)}
+input{font-family:inherit}
+::-webkit-scrollbar{width:0;height:0}
+
+/* ---------- STAGE (fora do celular) ---------- */
+.stage{min-height:100vh;position:relative;background:
+  radial-gradient(720px 460px at 6% -5%,rgba(241,91,181,.28),transparent 60%),
+  radial-gradient(720px 500px at 102% 8%,rgba(255,183,3,.32),transparent 60%),
+  radial-gradient(640px 520px at 55% 112%,rgba(0,187,249,.24),transparent 60%),
+  radial-gradient(500px 400px at 88% 88%,rgba(155,93,229,.20),transparent 60%),
+  radial-gradient(520px 420px at 12% 85%,rgba(34,197,94,.18),transparent 60%),var(--cream)}
+.stage::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(15,23,42,.07) 1.4px,transparent 1.4px);background-size:26px 26px;pointer-events:none}
+.stage-wrap{position:relative;z-index:1;display:flex;gap:44px;align-items:flex-start;justify-content:center;padding:34px 24px 48px;max-width:1280px;margin:0 auto}
+.side{width:330px;flex-shrink:0;padding-top:14px}
+.logo-big{font-size:42px;line-height:1;font-weight:700}
+.logo-big .poa{background:linear-gradient(90deg,#F15BB5,#FF8500,#FFB703,#22C55E,#00BBF9,#9B5DE5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.side p.lead{color:var(--muted);font-size:15px;line-height:1.65;margin:14px 0 22px}
+.side h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:24px 0 10px;font-weight:800}
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sw{border-radius:14px;padding:10px 12px;color:#fff;box-shadow:var(--shadow-card)}
+.sw b{display:block;font-size:12.5px}
+.sw span{font-size:11px;opacity:.9}
+.sw.light{color:var(--ink);border:1.5px solid var(--line)}
+.type-card{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow-card)}
+.type-card .fd{font-size:26px;font-weight:600}
+.type-card .fs{font-size:15px;color:var(--muted);margin-top:2px}
+.tips{list-style:none}
+.tips li{display:flex;gap:10px;font-size:13.5px;color:#334155;line-height:1.5;padding:7px 0;border-bottom:1px dashed var(--line)}
+.tips li:last-child{border-bottom:none}
+.tips .n{flex-shrink:0;width:22px;height:22px;border-radius:50%;background:var(--sky);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.proto-tag{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:800;color:var(--muted);box-shadow:var(--shadow-card)}
+.proto-tag i{width:8px;height:8px;border-radius:50%;background:var(--green);display:block;animation:blink 1.8s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* ---------- PHONE ---------- */
+.phone-col{display:flex;flex-direction:column;align-items:center;gap:14px}
+.phone{width:393px;max-width:94vw;height:min(852px,calc(100vh - 110px));min-height:560px;background:linear-gradient(145deg,#FF5A76,#FFB703 28%,#22C55E 52%,#00BBF9 74%,#9B5DE5);border-radius:52px;padding:11px;box-shadow:0 42px 90px -25px rgba(155,93,229,.55),0 18px 35px -18px rgba(241,91,181,.45);position:relative;flex-shrink:0}
+.screen-frame{width:100%;height:100%;border-radius:42px;overflow:hidden;background:var(--cream);position:relative;display:flex;flex-direction:column}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:112px;height:28px;background:#0F172A;border-radius:999px;z-index:60}
+.statusbar{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 4px;font-size:13px;font-weight:700;flex-shrink:0;position:relative;z-index:5}
+.statusbar .icons{display:flex;gap:6px;align-items:center;font-size:11px}
+.app{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;overflow-y:auto;padding:10px 18px 118px;display:none}
+.view.active{display:block;animation:popIn .32s cubic-bezier(.22,1.2,.36,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.97) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes floatSlow{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-9px) rotate(2deg)}}
+@keyframes pinPulse{0%{transform:scale(.55);opacity:.85}100%{transform:scale(1.9);opacity:0}}
+@keyframes riseIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* header explorar */
+.greet-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:4px}
+.greet{font-size:27px;font-weight:600;line-height:1.12}
+.greet .sun{color:var(--sun)}
+.sub{color:var(--muted);font-size:13.5px;margin-top:5px;line-height:1.45}
+.verify-btn{flex-shrink:0;display:flex;align-items:center;gap:7px;background:linear-gradient(135deg,#F15BB5,#9B5DE5 55%,#00BBF9);color:#fff;font-weight:800;font-size:12.5px;padding:11px 15px;border-radius:999px;box-shadow:0 12px 24px -8px rgba(241,91,181,.6);border:2px solid #fff;transition:transform .15s}
+.verify-btn:hover{transform:translateY(-1px)}
+.searchbox{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;margin-top:16px;box-shadow:0 3px 10px -4px rgba(15,23,42,.06);transition:.2s}
+.searchbox:focus-within{border-color:#F15BB5;box-shadow:0 0 0 4px rgba(241,91,181,.20)}
+.searchbox input{border:none;outline:none;flex:1;font-size:14.5px;font-weight:600;color:var(--ink);background:transparent}
+.searchbox input::placeholder{color:#94A3B8;font-weight:500}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 4px;margin:0 -18px;padding-left:18px;padding-right:18px}
+.chip{flex-shrink:0;padding:9px 15px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-size:13px;font-weight:700;color:#475569;transition:.18s}
+.chip.on{background:linear-gradient(135deg,#9B5DE5,#F15BB5);color:#fff;border-color:transparent}
+.chip.on.green{background:linear-gradient(135deg,#22C55E,#8AC926);border-color:transparent}
+.chip.on.sun{background:linear-gradient(135deg,#FFB703,#FF8500);border-color:transparent}
+.chip.on.sky{background:linear-gradient(135deg,#00BBF9,#9B5DE5);border-color:transparent}
+.count-line{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 10px}
+.count-line b{font-size:15px}
+.count-line span{font-size:12px;color:var(--muted);font-weight:700}
+
+/* cards */
+.card{background:#fff;border:2.5px solid #FFE4F1;border-radius:26px;box-shadow:var(--shadow-card);overflow:hidden;margin-bottom:16px;cursor:pointer;animation:riseIn .4s both;transition:transform .18s}
+.card:hover{transform:translateY(-2px)}
+.cover{height:132px;position:relative;overflow:hidden}
+.cover::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.55) 2px,transparent 2px),radial-gradient(rgba(255,255,255,.30) 1.4px,transparent 1.4px);background-size:16px 16px,26px 26px;background-position:0 0,8px 10px}
+.cover .big-emoji{position:absolute;right:14px;bottom:4px;font-size:86px;line-height:1;animation:floatSlow 4.5s ease-in-out infinite;z-index:1;filter:drop-shadow(0 10px 14px rgba(0,0,0,.18))}
+.cover .cover-name{position:absolute;left:16px;bottom:12px;z-index:1;color:#fff;font-size:19px;font-weight:600;text-shadow:0 2px 10px rgba(0,0,0,.25);max-width:65%}
+.badge{position:absolute;top:12px;left:12px;z-index:2;font-size:11.5px;font-weight:800;padding:7px 12px;border-radius:999px;color:#fff;border:2px solid #fff;box-shadow:0 8px 16px -6px rgba(0,0,0,.4);transform:rotate(-3deg)}
+.badge.free{background:linear-gradient(135deg,#22C55E,#8AC926)}
+.badge.paid{background:linear-gradient(135deg,#FFB703,#FF8500)}
+.badge.newb{background:var(--coral);top:44px;animation:floatSlow 3s ease-in-out infinite}
+.fav-btn{position:absolute;top:11px;right:12px;z-index:2;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px -8px rgba(0,0,0,.4);transition:transform .15s}
+.fav-btn svg{width:19px;height:19px;fill:none;stroke:var(--coral);stroke-width:2.2}
+.fav-btn.faved svg{fill:var(--coral)}
+.fav-btn.pop{animation:pop .35s cubic-bezier(.22,1.6,.36,1)}
+@keyframes pop{40%{transform:scale(1.3)}}
+.card-body{padding:13px 16px 15px}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.card-title{font-size:16.5px;font-weight:600;line-height:1.25}
+.rating{display:flex;align-items:center;gap:4px;font-weight:800;font-size:13.5px;flex-shrink:0;background:#FFFBEB;border:1px solid #FDE68A;padding:4px 9px;border-radius:999px}
+.rating svg{width:13px;height:13px;fill:var(--sun)}
+.meta{color:var(--muted);font-size:12.5px;font-weight:600;margin-top:4px;display:flex;align-items:center;gap:5px}
+.meta svg{width:13px;height:13px;stroke:var(--sky);fill:none;stroke-width:2.2;flex-shrink:0}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.tag{font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;background:#F1F5F9;color:#475569}
+.tag.age{background:#E0F2FE;color:#0369A1}
+.tag.green{background:#D1FAE5;color:#065F46}
+.empty{text-align:center;padding:44px 24px;color:var(--muted)}
+.empty .e{font-size:52px;display:block;margin-bottom:10px;animation:floatSlow 4s ease-in-out infinite}
+.empty b{color:var(--ink);font-size:16px;display:block;margin-bottom:5px}
+.empty p{font-size:13px;line-height:1.55}
+
+/* mapa */
+.map-head{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.map-title{font-size:23px;font-weight:600}
+.legend{display:flex;gap:12px;font-size:11px;font-weight:800;color:#475569}
+.legend i{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:-1px}
+.mapbox{position:relative;height:480px;border-radius:26px;overflow:hidden;margin-top:14px;box-shadow:var(--shadow-card);border:1.5px solid #D9EAD3;background:linear-gradient(150deg,#D9F99D,#BBF7D0 45%,#A5F3FC)}
+.mapbox svg.roads{position:absolute;inset:0;width:100%;height:100%}
+.lake-label{position:absolute;right:14px;bottom:64px;color:#0369A1;font-weight:700;font-size:12px;transform:rotate(-38deg);letter-spacing:.08em;opacity:.75}
+.zone-label{position:absolute;font-size:10.5px;font-weight:800;color:#5B7A52;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.pin{position:absolute;transform:translate(-50%,-50%);z-index:3;width:44px;height:44px;border-radius:50% 50% 50% 6px;rotate:-45deg;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 18px -8px rgba(15,23,42,.5);border:2.5px solid #fff;transition:transform .18s}
+.pin span{rotate:45deg;font-size:19px;line-height:1}
+.pin.free{background:var(--green)} .pin.paid{background:var(--sun)}
+.pin .pulse{position:absolute;inset:-2px;border-radius:50% 50% 50% 6px;border:3px solid var(--sky);display:none;animation:pinPulse 1.3s ease-out infinite}
+.pin.sel{z-index:5}
+.pin.sel .pulse{display:block}
+.pin.sel{transform:translate(-50%,-50%) scale(1.18)}
+.mini-card{position:absolute;left:14px;right:14px;bottom:14px;z-index:6;background:#fff;border-radius:22px;box-shadow:var(--shadow-float);padding:12px;display:flex;gap:12px;align-items:center;animation:popIn .3s both}
+.mini-cover{width:58px;height:58px;border-radius:16px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:30px;position:relative;overflow:hidden}
+.mini-cover::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.4) 1.4px,transparent 1.4px);background-size:12px 12px}
+.mini-card .mc-info{flex:1;min-width:0}
+.mini-card .mc-info b{font-size:14.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-card .mc-info span{font-size:11.5px;color:var(--muted);font-weight:600}
+.mc-btn{background:linear-gradient(135deg,#00BBF9,#9B5DE5);color:#fff;font-weight:800;font-size:12px;padding:10px 13px;border-radius:999px;flex-shrink:0;box-shadow:0 8px 16px -8px rgba(14,165,233,.7)}
+.map-hint{text-align:center;color:var(--muted);font-size:12.5px;font-weight:600;margin-top:12px}
+
+/* favoritos */
+.fav-head{margin-top:4px}
+.fav-head h2{font-size:24px;font-weight:600}
+.fav-head p{color:var(--muted);font-size:13px;margin-top:4px}
+.fav-row{display:flex;gap:12px;background:#fff;border-radius:22px;box-shadow:var(--shadow-card);padding:11px;margin-top:13px;cursor:pointer;animation:riseIn .35s both;align-items:center}
+.fav-row .mini-cover{width:62px;height:62px}
+.fav-row b{font-size:14.5px;display:block;line-height:1.3}
+.fav-row span{font-size:12px;color:var(--muted);font-weight:600}
+.fav-row .x{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#FFF1F2;color:var(--coral);font-size:16px;font-weight:800;flex-shrink:0}
+
+/* barra inferior */
+.tabbar{position:absolute;left:18px;right:18px;bottom:16px;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-radius:999px;box-shadow:var(--shadow-float);border:1px solid rgba(226,232,240,.8);display:flex;padding:7px}
+.tab{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 4px;border-radius:999px;font-size:12.5px;font-weight:800;color:#94A3B8;position:relative;transition:.2s}
+.tab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{background:linear-gradient(135deg,#00BBF9,#9B5DE5 60%,#F15BB5);color:#fff;box-shadow:0 8px 18px -8px rgba(155,93,229,.6)}
+.tab .cnt{position:absolute;top:2px;right:calc(50% - 24px);background:var(--coral);color:#fff;font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fff}
+.tab .cnt.bump{animation:pop .35s}
+
+/* detalhe */
+.detail{position:absolute;inset:0;z-index:50;background:var(--cream);transform:translateY(103%);transition:transform .42s cubic-bezier(.32,.9,.3,1);display:flex;flex-direction:column}
+.detail.open{transform:translateY(0)}
+.detail-scroll{flex:1;overflow-y:auto;padding-bottom:20px}
+.d-cover{height:250px;position:relative;overflow:hidden;flex-shrink:0}
+.d-cover::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 1.6px,transparent 1.6px);background-size:17px 17px}
+.d-cover .big-emoji{position:absolute;right:20px;bottom:12px;font-size:132px;line-height:1;animation:floatSlow 4.5s ease-in-out infinite;z-index:1;filter:drop-shadow(0 14px 20px rgba(0,0,0,.22))}
+.round-btn{position:absolute;top:52px;z-index:3;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.96);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px -8px rgba(0,0,0,.45);font-size:18px;font-weight:800}
+.d-body{padding:18px 20px 8px}
+.d-title{font-size:24px;font-weight:600;line-height:1.2}
+.d-stars{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;font-weight:700;color:var(--muted)}
+.d-stars .stars{color:var(--sun);font-size:15px;letter-spacing:1px}
+.d-desc{font-size:14px;line-height:1.65;color:#334155;margin-top:12px}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.info-box{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:0 4px 12px -6px rgba(15,23,42,.07)}
+.info-box label{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:4px}
+.info-box b{font-size:13.5px;line-height:1.4;display:block}
+.check-title{font-size:17px;font-weight:600;margin:20px 0 10px}
+.check-item{display:flex;align-items:center;gap:11px;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:11px 14px;margin-bottom:8px;font-size:13.5px;font-weight:700}
+.check-item .ck{width:24px;height:24px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;background:var(--green)}
+.check-item.no{color:#94A3B8}
+.check-item.no .ck{background:#E2E8F0;color:#94A3B8}
+.check-item .ce{font-size:17px}
+.d-actions{display:flex;gap:10px;padding:13px 18px calc(16px + env(safe-area-inset-bottom));background:rgba(255,253,247,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);flex-shrink:0}
+.btn-go{flex:1;background:linear-gradient(135deg,#9B5DE5,#F15BB5 60%,#FF5A76);color:#fff;font-weight:800;font-size:15px;padding:15px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 14px 26px -10px rgba(241,91,181,.65);border:2px solid #fff}
+.btn-go svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn-favd{padding:15px 20px;border-radius:999px;font-weight:800;font-size:14px;border:2px solid var(--coral);color:var(--coral);background:#fff;display:flex;align-items:center;gap:7px}
+.btn-favd svg{width:18px;height:18px;fill:none;stroke:var(--coral);stroke-width:2.2}
+.btn-favd.faved{background:var(--coral);color:#fff}
+.btn-favd.faved svg{fill:#fff;stroke:#fff}
+
+/* bottom sheet verificar */
+.sheet-wrap{position:absolute;inset:0;z-index:70;display:none}
+.sheet-wrap.open{display:block}
+.sheet-dim{position:absolute;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px);animation:fadeIn .25s both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:30px 30px 0 0;padding:12px 22px 26px;animation:sheetUp .4s cubic-bezier(.22,1.1,.36,1) both;max-height:82%;overflow-y:auto}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:.4}to{transform:translateY(0);opacity:1}}
+.handle{width:44px;height:5px;border-radius:999px;background:#E2E8F0;margin:2px auto 16px}
+.sheet h3{font-size:21px;font-weight:600;text-align:center}
+.sheet .s-sub{text-align:center;color:var(--muted);font-size:13px;margin-top:6px;line-height:1.55}
+.scan-emoji{text-align:center;font-size:56px;margin:16px 0 4px;animation:floatSlow 2.2s ease-in-out infinite}
+.step{display:flex;gap:11px;align-items:center;padding:10px 2px;font-size:13.5px;font-weight:700;color:#94A3B8;transition:.3s}
+.step .dot{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;background:#fff;transition:.3s}
+.step.run{color:var(--ink)}
+.step.run .dot{border-color:var(--sky);color:var(--sky);animation:spinDot 1s linear infinite}
+.step.done{color:#065F46}
+.step.done .dot{background:var(--green);border-color:var(--green);color:#fff;animation:none}
+@keyframes spinDot{50%{transform:rotate(180deg) scale(1.12)}}
+.progress{height:10px;background:#F1F5F9;border-radius:999px;overflow:hidden;margin:14px 0 6px}
+.progress i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--green),var(--sky));transition:width .5s ease}
+.new-preview{display:flex;gap:11px;align-items:center;background:#F0FDF9;border:1.5px solid #A7F3D0;border-radius:18px;padding:10px 12px;margin-top:10px;animation:popIn .35s both}
+.new-preview b{font-size:13.5px;display:block}
+.new-preview span{font-size:11.5px;color:var(--muted);font-weight:600}
+.sheet-cta{width:100%;margin-top:18px;background:var(--green);color:#fff;font-weight:800;font-size:15px;padding:15px;border-radius:999px;box-shadow:0 12px 24px -10px rgba(16,185,129,.6);display:none}
+.sheet-cta.show{display:block}
+
+/* toast */
+.toast{position:absolute;left:50%;bottom:104px;transform:translate(-50%,16px);z-index:90;background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:12px 19px;border-radius:999px;box-shadow:var(--shadow-float);opacity:0;pointer-events:none;transition:.3s cubic-bezier(.22,1.2,.36,1);max-width:86%;text-align:center;line-height:1.4}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.phone-caption{color:var(--muted);font-size:12.5px;font-weight:700;text-align:center}
+.phone-caption b{color:var(--ink)}
+
+@media(max-width:1023px){.side{display:none}.stage-wrap{padding:20px 12px 34px}}
+@media(max-width:520px){
+  .stage-wrap{padding:0}
+  .phone{width:100vw;max-width:100vw;height:100dvh;min-height:0;border-radius:0;padding:0;box-shadow:none}
+  .screen-frame{border-radius:0}
+  .island{display:none}
+  .phone-caption{display:none}
+}
+
+/* ===== v2: animações, interatividade e novas telas ===== */
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) scale(1.06)}75%{transform:rotate(6deg) scale(1.06)}}
+@keyframes sparkleFly{0%{opacity:1;transform:translate(0,0) scale(1) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3) rotate(160deg)}}
+@keyframes confettiFall{0%{transform:translateY(-10vh) rotate(0);opacity:1}100%{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+@keyframes heartBurst{0%{transform:scale(0) translateY(0);opacity:1}100%{transform:scale(1.3) translateY(-46px);opacity:0}}
+@keyframes diceRoll{0%{transform:rotate(0) scale(1)}30%{transform:rotate(140deg) scale(1.25)}60%{transform:rotate(280deg) scale(.9)}100%{transform:rotate(360deg) scale(1)}}
+@keyframes sheetShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@keyframes pinDrop{0%{transform:translate(-50%,-160%) scale(.4);opacity:0}60%{transform:translate(-50%,-38%) scale(1.12);opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
+@keyframes shimmerMove{0%{background-position:-400px 0}100%{background-position:400px 0}}
+@keyframes cloudDrift{0%{transform:translateX(-30px)}100%{transform:translateX(30px)}}
+@keyframes sunSpin{to{transform:rotate(360deg)}}
+@keyframes rainbowBorder{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.wiggle{animation:wiggle .5s ease-in-out}
+.sparkle{position:absolute;pointer-events:none;z-index:80;font-size:17px;animation:sparkleFly .85s ease-out forwards}
+.confetti-piece{position:fixed;top:-4vh;z-index:200;pointer-events:none;border-radius:3px;animation:confettiFall linear forwards}
+.heart-pop{position:absolute;pointer-events:none;z-index:80;font-size:24px;animation:heartBurst .8s ease-out forwards}
+.shake{animation:sheetShake .45s ease-in-out}
+.skeleton{height:238px;border-radius:26px;margin-bottom:16px;background:linear-gradient(90deg,#FFF1F2 25%,#FFE4E6 37%,#FFF1F2 63%);background-size:800px 100%;animation:shimmerMove 1.4s infinite linear}
+.pin{animation:pinDrop .55s cubic-bezier(.22,1.4,.36,1) both}
+.mapbox .cloud{position:absolute;font-size:30px;opacity:.85;z-index:1;animation:cloudDrift 7s ease-in-out infinite alternate;pointer-events:none}
+.mapbox .sun-spin{position:absolute;left:14px;top:12px;font-size:34px;z-index:1;animation:sunSpin 24s linear infinite;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(245,158,11,.5))}
+.sheet-grab{cursor:grab;touch-action:none}
+.sheet-grabbing{cursor:grabbing}
+.chip:active{transform:scale(.93)}
+.age-chip.on{background:linear-gradient(135deg,#F15BB5,#FF5A76)!important;border-color:transparent!important;color:#fff!important}
+.dice-box{background:linear-gradient(135deg,#FFF7ED,#FFF1F2);border:2.5px dashed #F9A8D4;border-radius:24px;padding:14px 16px;margin-top:18px;text-align:center}
+.dice-btn{background:linear-gradient(135deg,#FFB703,#FF8500);color:#fff;font-weight:800;font-size:14px;padding:12px 20px;border-radius:999px;box-shadow:0 10px 22px -8px rgba(255,133,0,.6);border:2px solid #fff;display:inline-flex;gap:8px;align-items:center}
+.dice-result{display:none;margin-top:12px;background:#fff;border-radius:18px;padding:12px;text-align:left;box-shadow:var(--shadow-card);cursor:pointer}
+.dice-result.show{display:flex;gap:11px;align-items:center;animation:popIn .35s both}
+.dice-emoji{font-size:38px;display:inline-block}
+.dice-rolling{animation:diceRoll .7s ease-in-out}
+.pull-hint{text-align:center;color:#F472B6;font-size:11.5px;font-weight:800;height:0;overflow:visible;opacity:0;transition:opacity .2s;position:relative;z-index:2}
+.pull-hint.show{opacity:1}
+.sort-bar{display:flex;gap:8px;margin:2px 0 12px;flex-wrap:wrap}
+.sort-btn{font-size:11.5px;font-weight:800;padding:7px 12px;border-radius:999px;background:#fff;border:1.5px solid var(--line);color:#64748B;transition:.18s}
+.sort-btn.on{background:linear-gradient(135deg,#00BBF9,#9B5DE5);color:#fff;border-color:transparent}
+.fab-add{position:absolute;right:18px;bottom:104px;z-index:45;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#F15BB5,#9B5DE5);color:#fff;font-size:28px;font-weight:800;box-shadow:0 16px 30px -10px rgba(241,91,181,.65);border:3px solid #fff;display:flex;align-items:center;justify-content:center}
+.screen2{position:absolute;inset:0;z-index:55;background:var(--cream);transform:translateX(103%);transition:transform .4s cubic-bezier(.32,.9,.3,1);display:flex;flex-direction:column}
+.screen2.open{transform:translateX(0)}
+.screen2-scroll{flex:1;overflow-y:auto;padding:14px 18px 22px}
+.back-row{display:flex;align-items:center;gap:12px;padding:52px 18px 6px}
+.back-btn{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:var(--shadow-card);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--ink);flex-shrink:0}
+.screen2 h2{font-size:22px;font-weight:600;line-height:1.2}
+.field{margin-top:16px}
+.field label{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:16px;padding:13px 15px;font-size:14.5px;font-weight:600;font-family:inherit;background:#fff;color:var(--ink);outline:none;transition:.2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#F15BB5;box-shadow:0 0 0 4px rgba(241,91,181,.16)}
+.pick-row{display:flex;flex-wrap:wrap;gap:8px}
+.pick{font-size:12.5px;font-weight:800;padding:9px 14px;border-radius:999px;background:#fff;border:1.5px solid var(--line);color:#475569;transition:.15s}
+.pick.on{background:linear-gradient(135deg,#F15BB5,#9B5DE5);color:#fff;border-color:transparent}
+.range-age{display:flex;gap:8px}
+.range-age .pick{flex:1;text-align:center;padding:12px 4px}
+.stars-input{display:flex;gap:6px;font-size:32px;line-height:1}
+.stars-input button{color:#E2E8F0;transition:transform .15s;padding:2px}
+.stars-input button.lit{color:#FFB703;text-shadow:0 4px 12px rgba(255,183,3,.5)}
+.photo-drop{border:2.5px dashed #F9A8D4;border-radius:20px;padding:22px 16px;text-align:center;background:#FFF1F2;color:#BE185D;font-size:13px;font-weight:700;cursor:pointer}
+.photo-drop:hover{background:#FFE4E6}
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.photo-grid .ph{height:78px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;overflow:hidden}
+.photo-grid .ph::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.5) 1.6px,transparent 1.6px);background-size:13px 13px}
+.photo-grid .ph b{position:relative;z-index:1}
+.photo-grid .ph .del{position:absolute;top:5px;right:5px;z-index:2;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.95);color:var(--coral);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.cta-big{width:100%;margin-top:22px;background:linear-gradient(135deg,#F15BB5,#9B5DE5 60%,#00BBF9);color:#fff;font-weight:800;font-size:15.5px;padding:16px;border-radius:999px;box-shadow:0 14px 28px -10px rgba(241,91,181,.6);border:2px solid #fff}
+.switch-row{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:13px 15px;margin-top:9px}
+.switch-row b{font-size:13.5px;display:block}
+.switch-row span{font-size:11.5px;color:var(--muted);font-weight:600}
+.sw-toggle{width:50px;height:29px;border-radius:999px;background:#E2E8F0;position:relative;flex-shrink:0;transition:.25s}
+.sw-toggle::after{content:"";position:absolute;top:3px;left:3px;width:23px;height:23px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.2);transition:.25s}
+.sw-toggle.on{background:linear-gradient(135deg,#22C55E,#8AC926)}
+.sw-toggle.on::after{left:24px}
+.roadmap-item{display:flex;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:13px 15px;margin-top:10px;align-items:flex-start}
+.roadmap-item .ric{font-size:24px;flex-shrink:0}
+.roadmap-item b{font-size:14px;display:block;line-height:1.35}
+.roadmap-item p{font-size:12px;color:var(--muted);line-height:1.5;margin-top:3px;font-weight:600}
+.pill-status{flex-shrink:0;font-size:10px;font-weight:800;padding:5px 10px;border-radius:999px;color:#fff}
+.pill-status.done{background:linear-gradient(135deg,#22C55E,#8AC926)}
+.pill-status.proto{background:linear-gradient(135deg,#FFB703,#FF8500)}
+.pill-status.todo{background:#E2E8F0;color:#64748B}
+.rain{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+.rain i{position:absolute;top:-12%;width:2.5px;height:15px;border-radius:99px;background:rgba(0,187,249,.55);animation:rainFall .7s linear infinite}
+@keyframes rainFall{to{transform:translateY(560px)}}
+.route-line{stroke-dasharray:9 7;animation:dashMove 1.2s linear infinite}
+@keyframes dashMove{to{stroke-dashoffset:-32}}
+.route-badge{position:absolute;z-index:4;background:#fff;border:2px solid var(--purple);color:var(--purple);font-size:11px;font-weight:800;padding:5px 10px;border-radius:999px;box-shadow:var(--shadow-card);white-space:nowrap}
+.avatar-row{display:flex;align-items:center;gap:11px}
+.avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#F15BB5,#FFB703);display:flex;align-items:center;justify-content:center;font-size:27px;border:3px solid #fff;box-shadow:var(--shadow-card);flex-shrink:0}
+.toast-emoji{font-size:15px;margin-right:2px}
+.plan-card{background:#fff;border:2.5px solid #FFE4F1;border-radius:24px;padding:16px;margin-top:14px;box-shadow:var(--shadow-card)}
+.plan-day{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--sky);margin-bottom:8px}
+.plan-row{display:flex;gap:11px;align-items:center;padding:8px 0;border-bottom:1px dashed #FDE68A}
+.plan-row:last-child{border-bottom:none}
+.plan-row .pt{font-size:12px;font-weight:800;color:var(--muted);width:44px;flex-shrink:0}
+.plan-row b{font-size:13.5px;display:block;line-height:1.35}
+.plan-row span{font-size:11.5px;color:var(--muted);font-weight:600}
+
+
+/* ===== v3: telas restantes ===== */
+.icon-round{width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:var(--shadow-card);display:flex;align-items:center;justify-content:center;font-size:21px;position:relative;flex-shrink:0;border:2px solid #FFE4F1}
+.icon-round .mini-badge{position:absolute;top:-3px;right:-3px;background:var(--coral);color:#fff;font-size:10px;font-weight:800;min-width:19px;height:19px;border-radius:999px;display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0 4px}
+.notif-item{display:flex;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:13px 15px;margin-top:10px;align-items:flex-start;cursor:pointer}
+.notif-item .nic{font-size:25px;flex-shrink:0}
+.notif-item b{font-size:13.5px;display:block;line-height:1.4}
+.notif-item p{font-size:12px;color:var(--muted);line-height:1.5;font-weight:600;margin-top:2px}
+.notif-item .when{font-size:10.5px;color:#F472B6;font-weight:800;white-space:nowrap}
+.notif-item.unread{border-color:#F9A8D4;background:#FFF7FA}
+.notif-item.unread::after{content:"";width:9px;height:9px;border-radius:50%;background:var(--coral);flex-shrink:0;margin-top:5px}
+.review-card{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:13px 15px;margin-top:10px}
+.review-head{display:flex;align-items:center;gap:10px}
+.review-head .av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;border:2px solid #fff;box-shadow:var(--shadow-card)}
+.review-head b{font-size:13.5px;display:block}
+.review-head span{font-size:11px;color:var(--muted);font-weight:600}
+.review-head .rstars{margin-left:auto;color:#FFB703;font-size:14px;letter-spacing:1px}
+.review-card p{font-size:13px;color:#334155;line-height:1.6;margin-top:8px}
+.gallery-row{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px}
+.g-tile{width:104px;height:84px;border-radius:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:40px;position:relative;overflow:hidden;cursor:pointer;box-shadow:var(--shadow-card)}
+.g-tile::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.5) 1.6px,transparent 1.6px);background-size:13px 13px}
+.g-tile b{position:relative;z-index:1}
+.g-tile .gc{position:absolute;bottom:6px;left:8px;z-index:2;background:rgba(15,23,42,.55);color:#fff;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px}
+.weather-days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}
+.wday{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:11px 4px;text-align:center;box-shadow:0 4px 12px -6px rgba(15,23,42,.07)}
+.wday b{font-size:11px;display:block;color:var(--muted)}
+.wday .wi{font-size:24px;display:block;margin:5px 0 3px}
+.wday span{font-size:11.5px;font-weight:800}
+.wday.rainy{border-color:#7DD3FC;background:#F0F9FF}
+.collection-row{display:flex;gap:10px;overflow-x:auto;margin:14px -18px 4px;padding:4px 18px 10px}
+.collection-card{flex-shrink:0;width:128px;border-radius:22px;padding:13px 13px 11px;color:#fff;cursor:pointer;box-shadow:var(--shadow-card);position:relative;overflow:hidden;border:3px solid transparent;transition:.18s;text-align:left}
+.collection-card::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.4) 1.5px,transparent 1.5px);background-size:13px 13px}
+.collection-card b{position:relative;z-index:1;font-size:13.5px;display:block;line-height:1.3}
+.collection-card span{position:relative;z-index:1;font-size:11px;font-weight:700;opacity:.92}
+.collection-card .ce2{position:relative;z-index:1;font-size:26px;display:block;margin-bottom:7px}
+.collection-card.on{border-color:#fff;transform:scale(1.04);box-shadow:0 14px 28px -10px rgba(155,93,229,.5)}
+.faq-item{background:#fff;border:1.5px solid var(--line);border-radius:18px;margin-top:9px;overflow:hidden}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;font-size:13.5px;font-weight:800;text-align:left}
+.faq-a{display:none;padding:0 16px 14px;font-size:12.5px;color:var(--muted);line-height:1.6;font-weight:600}
+.faq-item.open .faq-a{display:block}
+.faq-item.open .faq-chev{transform:rotate(180deg)}
+.faq-chev{transition:transform .25s;color:#F472B6;flex-shrink:0}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}
+.stat-card{border-radius:20px;padding:13px 10px;text-align:center;color:#fff;box-shadow:var(--shadow-card);position:relative;overflow:hidden}
+.stat-card::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.35) 1.4px,transparent 1.4px);background-size:12px 12px}
+.stat-card b{position:relative;z-index:1;font-size:23px;display:block}
+.stat-card span{position:relative;z-index:1;font-size:10.5px;font-weight:800;opacity:.95}
+.admin-item{background:#fff;border:2px solid #FFE4F1;border-radius:22px;padding:14px 15px;margin-top:11px;box-shadow:var(--shadow-card)}
+.admin-item b{font-size:14.5px;display:block;line-height:1.35}
+.admin-item p{font-size:12px;color:var(--muted);line-height:1.55;font-weight:600;margin-top:4px}
+.admin-actions{display:flex;gap:8px;margin-top:11px}
+.admin-actions button{flex:1;font-weight:800;font-size:12.5px;padding:11px;border-radius:999px}
+.btn-approve{background:linear-gradient(135deg,#22C55E,#8AC926);color:#fff}
+.btn-reject{background:#FFF1F2;color:var(--coral);border:1.5px solid #FECDD3}
+.share-opt{display:flex;align-items:center;gap:13px;background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:14px 16px;margin-top:10px;width:100%;text-align:left}
+.share-opt .sic{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;color:#fff;flex-shrink:0}
+.share-opt b{font-size:14px;display:block}
+.share-opt span{font-size:11.5px;color:var(--muted);font-weight:600}
+.onboard{position:absolute;inset:0;z-index:85;background:linear-gradient(160deg,#FFF8E7,#FFF1F2 55%,#F0F9FF);display:none;flex-direction:column;padding:64px 26px 28px}
+.onboard.open{display:flex;animation:popIn .35s both}
+.onboard .ob-emoji{font-size:92px;text-align:center;animation:floatSlow 3.5s ease-in-out infinite;line-height:1.1}
+.onboard h2{font-size:27px;font-weight:600;text-align:center;margin-top:14px;line-height:1.25}
+.onboard p{text-align:center;color:var(--muted);font-size:14px;line-height:1.65;margin-top:10px;font-weight:600}
+.ob-dots{display:flex;gap:7px;justify-content:center;margin:20px 0}
+.ob-dots i{width:9px;height:9px;border-radius:50%;background:#FBCFE8;transition:.25s}
+.ob-dots i.on{background:linear-gradient(135deg,#F15BB5,#9B5DE5);width:26px;border-radius:99px}
+.ob-slide{display:none}
+.ob-slide.on{display:block;animation:popIn .3s both}
+.voice-overlay{position:absolute;inset:0;z-index:88;background:rgba(30,27,75,.72);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;flex-direction:column;padding:30px}
+.voice-overlay.open{display:flex}
+.voice-mic{width:104px;height:104px;border-radius:50%;background:linear-gradient(135deg,#F15BB5,#9B5DE5);display:flex;align-items:center;justify-content:center;font-size:48px;color:#fff;animation:voicePulse 1.3s ease-in-out infinite;border:4px solid #fff}
+@keyframes voicePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+.lightbox{position:absolute;inset:0;z-index:92;background:rgba(15,23,42,.92);display:none;align-items:center;justify-content:center;flex-direction:column;padding:24px}
+.lightbox.open{display:flex}
+.lightbox .lb-tile{width:300px;height:300px;border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:130px;position:relative;overflow:hidden;box-shadow:var(--shadow-float)}
+.lightbox .lb-tile::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.5) 2px,transparent 2px);background-size:20px 20px}
+.mic-btn{flex-shrink:0;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#F15BB5,#9B5DE5);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 16px -8px rgba(241,91,181,.65)}
+.mic-btn svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.link-row{display:flex;gap:9px;margin-top:14px}
+.link-row button{flex:1;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 8px;font-size:12px;font-weight:800;color:#475569}
+
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="stage-wrap">
+
+    <!-- PAINEL DESIGN SYSTEM -->
+    <aside class="side">
+      <div class="proto-tag"><i></i> PROTÓTIPO INTERATIVO — TOQUE NO CELULAR</div>
+      <div class="logo-big font-d" style="margin-top:18px">🎡 Brinca <span class="poa">POA</span></div>
+      <p class="lead">Todos os parques, pracinhas gratuitas e espaços infantis pagos de Porto Alegre, bairro a bairro — num só lugar, com a cara do passeio em família.</p><div style="font-size:30px;letter-spacing:6px;margin:-6px 0 4px">🎈 🪁 🧸 🌈 ⭐</div>
+
+      <h3>Paleta do Design System</h3>
+      <div class="swatches">
+        <div class="sw light" style="background:#FFF8E7"><b>cream</b><span>#FFF8E7 · fundo quentinho</span></div>
+        <div class="sw" style="background:linear-gradient(135deg,#22C55E,#8AC926)"><b>parkgreen</b><span>#22C55E · gratuito</span></div>
+        <div class="sw" style="background:linear-gradient(135deg,#FFB703,#FF8500)"><b>sunyellow</b><span>#FFB703 · pago</span></div>
+        <div class="sw" style="background:linear-gradient(135deg,#00BBF9,#9B5DE5)"><b>skyblue</b><span>#00BBF9 · ação</span></div>
+        <div class="sw" style="background:linear-gradient(135deg,#FF5A76,#F15BB5)"><b>coral</b><span>#FF5A76 · afeto</span></div>
+        <div class="sw" style="background:linear-gradient(135deg,#9B5DE5,#F15BB5)"><b>roxo mágico</b><span>#9B5DE5 · imaginação</span></div>
+      </div>
+
+      <h3>Tipografia</h3>
+      <div class="type-card">
+        <div class="fd font-d">Fredoka — Bora brincar!</div>
+        <div class="fs">Títulos &amp; destaques · Plus Jakarta Sans no corpo e na UI</div>
+      </div>
+
+      <h3>Para testar no protótipo</h3>
+      <ul class="tips">
+        <li><span class="n">1</span><span>Toque em <b>“Verificar lugares novos”</b> e veja a busca animada adicionar 2 locais com etiqueta <b>NOVO!</b></span></li>
+        <li><span class="n">2</span><span>Filtre por <b>Gratuitos</b>, <b>Pagos</b>, bairro ou busque por nome.</span></li>
+        <li><span class="n">3</span><span>Abra o <b>Mapa</b>, toque num pin pulsante e abra os detalhes.</span></li>
+        <li><span class="n">4</span><span>Favorite com o coração e veja o <b>badge</b> na barra inferior.</span></li>
+      </ul>
+    </aside>
+
+    <!-- CELULAR -->
+    <div class="phone-col">
+      <div class="phone">
+        <div class="island"></div>
+        <div class="screen-frame">
+          <div class="statusbar">
+            <span id="clock">9:41</span>
+            <span class="icons">
+              <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+              <svg width="15" height="11" viewBox="0 0 24 18" fill="currentColor"><path d="M12 15.5 2.5 6.2a15 15 0 0 1 19 0L12 15.5Zm-5.6-5.1 5.6 5.5 5.6-5.5a10.5 10.5 0 0 0-11.2 0Z" opacity=".9"/></svg>
+              <svg width="24" height="12" viewBox="0 0 25 12"><rect x="0" y="0" width="21" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="14" height="8" rx="2" fill="currentColor"/><path d="M23 4v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" opacity=".5"/></svg>
+            </span>
+          </div>
+
+          <div class="app" id="app">
+            <!-- EXPLORAR -->
+            <section class="view active" id="view-explorar">
+              <div class="greet-row"><button class="icon-round" style="order:3" onclick="openScreen('screen-notif')" aria-label="Notificações">🔔<span class="mini-badge" id="bellBadge">3</span></button><button onclick="openScreen('screen-profile')" aria-label="Perfil" style="order:3;flex-shrink:0;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#F15BB5,#FFB703);display:flex;align-items:center;justify-content:center;font-size:24px;border:3px solid #fff;box-shadow:var(--shadow-card)">🦊</button>
+                <div>
+                  <h1 class="greet font-d">Olá, família! <span class="sun">☀️</span></h1>
+                  <p class="sub">Bora brincar hoje?<br>Parques e pracinhas de POA:</p>
+                </div>
+                <button class="verify-btn" id="btnVerify">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.6-6.3M21 4v5h-5"/></svg>
+                  Verificar lugares novos
+                </button>
+              </div>
+
+              <div class="searchbox">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input id="searchInput" type="text" placeholder="Buscar parque, bairro ou brinquedo..."><button class="mic-btn" id="micBtn" aria-label="Buscar por voz"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+              </div>
+
+              <div class="chips" id="bairroChips"></div>
+
+              <div class="chips" id="filterChips" style="padding-top:8px"></div>
+
+              <div class="count-line"><b class="font-d" id="resultCount" style="font-size:17px"></b><span id="freeCount"></span></div>
+              <div class="sort-bar" id="sortBar">
+                <button class="sort-btn on" data-sort="relevancia">✨ Relevância</button>
+                <button class="sort-btn" data-sort="rating">⭐ Melhor avaliados</button>
+                <button class="sort-btn" data-sort="dist">📍 Perto de mim</button>
+                <button class="sort-btn" data-sort="reviews">💬 Mais comentados</button>
+              </div>
+              <div class="dice-box">
+                <div style="font-size:26px">🎲</div>
+                <b class="font-d" style="font-size:17px">Não sabe onde ir hoje?</b>
+                <p style="color:var(--muted);font-size:12.5px;font-weight:600;margin:4px 0 11px">Jogue o dado e a gente escolhe um passeio pra você!</p>
+                <button class="dice-btn" id="diceBtn"><span class="dice-emoji" id="diceEmoji">🎲</span> Jogar o dado da sorte</button>
+                <div class="dice-result" id="diceResult" onclick="const id=+this.dataset.pid;if(id)openDetail(id)"></div>
+              </div>
+              <div id="skeletonBox" style="display:none;margin-top:16px"><div class="skeleton"></div><div class="skeleton"></div></div>
+              <div id="parkList" style="margin-top:14px"></div>
+              <div id="emptyState" class="empty" style="display:none">
+                <span class="e">🧸</span><b>Nada por aqui... ainda!</b>
+                <p>Tente outro bairro ou limpe os filtros<br>para ver todos os lugares.</p>
+              </div>
+            </section>
+
+            <!-- MAPA -->
+            <section class="view" id="view-mapa">
+              <div class="map-head">
+                <h2 class="map-title font-d">Mapa de POA 🗺️</h2>
+                <div class="legend"><span><i style="background:var(--green)"></i>Gratuito</span><span><i style="background:var(--sun)"></i>Pago</span></div>
+              </div>
+              <p class="sub" style="margin-top:5px">Toque num pin para ver o lugar. O Guaíba é o nosso norte 💙</p><button class="dice-btn" id="rainToggleBtn" style="margin-top:10px;background:linear-gradient(135deg,#00BBF9,#38BDF8)">🌦️ Modo dia de chuva</button>
+              <div class="mapbox" id="mapbox">
+                <svg class="roads" viewBox="0 0 393 480" preserveAspectRatio="none">
+                  <path d="M300 480 C290 380 330 330 315 250 C305 195 340 150 330 90 C325 55 340 20 338 0 L393 0 L393 480 Z" fill="#4CC9F0" opacity=".85"/>
+                  <path d="M300 480 C290 380 330 330 315 250 C305 195 340 150 330 90 C325 55 340 20 338 0" fill="none" stroke="#00BBF9" stroke-width="3.5"/>
+                  <g stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" opacity=".85">
+                    <path d="M0 120 C120 105 240 135 340 95"/><path d="M0 230 C130 215 230 245 320 215"/>
+                    <path d="M0 345 C120 330 220 360 300 335"/><path d="M70 0 C85 150 60 320 95 480"/>
+                    <path d="M175 0 C165 160 195 320 180 480"/><path d="M265 0 C255 140 280 300 262 480"/>
+                  </g>
+                  <g stroke="#FDE68A" stroke-width="4" stroke-linecap="round" opacity=".9">
+                    <path d="M0 175 C130 160 240 190 330 155"/><path d="M0 290 C120 275 230 305 305 280"/>
+                  </g>
+                  <g fill="#BBF7D0" opacity=".8"><circle cx="55" cy="60" r="16"/><circle cx="230" cy="55" r="13"/><circle cx="120" cy="410" r="18"/><circle cx="250" cy="425" r="12"/><circle cx="40" cy="300" r="11"/></g>
+                </svg>
+                <span class="zone-label" style="left:16px;top:18px">Zona Norte</span>
+                <span class="zone-label" style="left:14px;top:200px">Centro</span>
+                <span class="zone-label" style="left:16px;bottom:120px">Zona Sul</span>
+                <span class="zone-label" style="left:150px;top:52px">Moinhos</span>
+                <span class="lake-label">LAGO GUAÍBA</span><div class="sun-spin">☀️</div><div class="cloud" style="left:52%;top:26px">☁️</div><div class="cloud" style="left:16%;top:120px;animation-delay:-3s;font-size:24px">☁️</div><div class="rain" id="mapRain" style="display:none"></div><div id="routeLayer"></div>
+                <div id="pins"></div>
+                <div class="mini-card" id="miniCard" style="display:none"></div>
+              </div>
+              <p class="map-hint">📍 <span id="mapCount"></span> lugares marcados em Porto Alegre</p>
+            </section>
+
+            <!-- FAVORITOS -->
+            <section class="view" id="view-favoritos">
+              <div class="fav-head">
+                <h2 class="font-d">Favoritos ❤️</h2>
+                <p id="favSub"></p><button class="dice-btn" style="margin-top:12px" onclick="openScreen('screen-plan');renderPlan()">🗓️ Montar roteiro do fim de semana</button>
+              </div>
+              <div class="collection-row" id="collectionRow"></div><div id="favList"></div>
+              <div id="favEmpty" class="empty" style="display:none;margin-top:36px">
+                <span class="e">🧸</span><b>Nenhum favorito ainda</b>
+                <p>Toque no coração de um parque<br>para guardar aqui para a próxima saída.</p>
+                <button class="verify-btn" style="margin:16px auto 0" onclick="switchTab('explorar')">Explorar parques</button>
+              </div>
+            </section>
+
+            <!-- BARRA INFERIOR -->
+            <nav class="tabbar">
+              <button class="tab on" data-tab="explorar" onclick="switchTab('explorar')">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>Explorar
+              </button>
+              <button class="tab" data-tab="mapa" onclick="switchTab('mapa')">
+                <svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>Mapa
+              </button>
+              <button class="tab" data-tab="telas" onclick="openScreen('screen-roadmap')">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M8 4v16"/></svg>Telas
+              </button>
+              <button class="tab" data-tab="favoritos" onclick="switchTab('favoritos')">
+                <svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3 13.3 3 9.3 3 6.4 5.2 4.5 7.7 4.5c1.7 0 3.4 1 4.3 2.5.9-1.5 2.6-2.5 4.3-2.5 2.5 0 4.7 1.9 4.7 4.8 0 4-4 7.2-9 11.2Z"/></svg>Favoritos
+                <span class="cnt" id="favBadge" style="display:none">0</span>
+              </button>
+            </nav>
+
+
+            <div class="pull-hint" id="pullHint">🎈 Solte para atualizar!</div>
+
+            <!-- TELAS NOVAS (secundárias) -->
+            <div class="screen2" id="screen-add">
+              <div class="back-row"><button class="back-btn" onclick="closeScreen('screen-add')">‹</button><h2 class="font-d">Sugerir um lugar 🎈</h2></div>
+              <div class="screen2-scroll">
+                <p style="color:var(--muted);font-size:13px;line-height:1.6">Conhece uma pracinha nova ou um espaço kids que ainda não está no Brinca POA? Conta pra gente!</p>
+                <div class="field"><label>Nome do lugar</label><input id="addName" type="text" placeholder="Ex.: Pracinha da Praça XV"></div>
+                <div class="field"><label>Bairro</label>
+                  <select id="addBairro"><option>Centro Histórico</option><option>Moinhos de Vento</option><option>Cidade Baixa</option><option>Zona Sul</option><option>Zona Norte</option><option>Zona Leste</option><option>Outro bairro</option></select></div>
+                <div class="field"><label>Tipo</label>
+                  <div class="pick-row" id="addTypeRow">
+                    <button class="pick on" data-v="free">💚 Gratuito</button><button class="pick" data-v="paid">⭐ Pago</button>
+                    <button class="pick" data-v="outdoor">🌳 Ar livre</button><button class="pick" data-v="indoor">🏠 Coberto</button>
+                  </div></div>
+                <div class="field"><label>Para qual idade?</label>
+                  <div class="range-age" id="addAgeRow">
+                    <button class="pick" data-v="0–2 anos">👶 Bebê</button><button class="pick on" data-v="1–6 anos">🧒 Pequeno</button><button class="pick" data-v="4–10 anos">🎒 Médio</button><button class="pick" data-v="6–12 anos">🚀 Grande</button>
+                  </div></div>
+                <div class="field"><label>Foto do lugar</label>
+                  <div class="photo-drop" id="photoDrop">📸 Toque para adicionar fotos<br><span style="font-size:11px;font-weight:600;color:#9D174D">no protótipo, entram fotinhas de exemplo</span></div>
+                  <div class="photo-grid" id="photoGrid"></div></div>
+                <div class="field"><label>O que tem por lá?</label><textarea id="addDesc" rows="3" placeholder="Brinquedos, sombra, banheiro, estacionamento..."></textarea></div>
+                <div class="field"><label>Estrutura (toque para marcar)</label>
+                  <div class="pick-row" id="addStructRow">
+                    <button class="pick" data-k="banheiro">🚻 Banheiro</button><button class="pick" data-k="cercada">🛡️ Cercado</button>
+                    <button class="pick" data-k="sombra">⛱️ Sombra</button><button class="pick" data-k="adaptados">♿ Adaptado</button>
+                    <button class="pick" data-k="estacionamento">🚗 Estacionamento</button><button class="pick" data-k="coberto">☔ Coberto</button>
+                  </div></div>
+                <button class="cta-big" id="addSubmit">Enviar sugestão 🎉</button>
+                <p style="text-align:center;color:var(--muted);font-size:11.5px;margin-top:10px;font-weight:600">A sugestão entra na lista na hora, com etiqueta NOVO!</p>
+              </div>
+            </div>
+
+            <div class="screen2" id="screen-plan">
+              <div class="back-row"><button class="back-btn" onclick="closeScreen('screen-plan')">‹</button><h2 class="font-d">Meu roteiro do fim de semana 🗓️</h2></div>
+              <div class="screen2-scroll" id="planContent"></div>
+            </div>
+
+            <div class="screen2" id="screen-profile">
+              <div class="back-row"><button class="back-btn" onclick="closeScreen('screen-profile')">‹</button><h2 class="font-d">Perfil da família 🏡</h2></div>
+              <div class="screen2-scroll">
+                <div class="avatar-row">
+                  <div class="avatar">🦊</div>
+                  <div><b class="font-d" style="font-size:19px">Família Silva</b><br><span style="color:var(--muted);font-size:12.5px;font-weight:600">Porto Alegre · desde 2027</span></div>
+                </div>
+                <div class="field"><label>Seu nome</label><input type="text" value="Família Silva"></div>
+                <div class="field"><label>Idade(s) da(s) criança(s)</label>
+                  <div class="pick-row" id="profAges">
+                    <button class="pick" data-v="0-2">👶 0–2 anos</button><button class="pick on" data-v="3-5">🧒 3–5 anos</button>
+                    <button class="pick on" data-v="6-9">🎒 6–9 anos</button><button class="pick" data-v="10+">🚀 10+</button>
+                  </div></div>
+                <div class="field"><label>Bairro base</label>
+                  <select><option>Cidade Baixa</option><option>Moinhos de Vento</option><option>Centro Histórico</option><option>Zona Sul</option><option>Zona Norte</option><option>Zona Leste</option></select></div>
+                <div style="margin-top:20px">
+                  <div class="switch-row"><div><b>🔔 Avisar lugares novos</b><span>Quando chegar pracinha nova no seu bairro</span></div><button class="sw-toggle on" onclick="this.classList.toggle('on');toast('🔔 Preferência salva!')"></button></div>
+                  <div class="switch-row"><div><b>🌦️ Alerta de chuva</b><span>Sugere lugares cobertos em dias de chuva</span></div><button class="sw-toggle on" onclick="this.classList.toggle('on');toast('🌦️ Preferência salva!')"></button></div>
+                  <div class="switch-row"><div><b>📍 Usar minha localização</b><span>Ordenar por perto de mim</span></div><button class="sw-toggle" onclick="this.classList.toggle('on');toast(this.classList.contains('on')?'📍 Localização ligada!':'📍 Localização desligada')"></button></div>
+                </div>
+                <button class="cta-big" onclick="toast('🏡 Perfil salvo! Boa brincadeira!');closeScreen('screen-profile')">Salvar perfil 🎉</button>
+                <div class="link-row">
+                  <button onclick="openScreen('screen-settings')">⚙️ Configurações</button>
+                  <button onclick="openScreen('screen-admin');renderAdmin()">🛠️ Curadoria</button>
+                  <button onclick="showOnboard()">🎡 Rever boas-vindas</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="screen2" id="screen-roadmap">
+              <div class="back-row"><button class="back-btn" onclick="closeScreen('screen-roadmap')">‹</button><h2 class="font-d">Telas do app 📱</h2></div>
+              <div class="screen2-scroll">
+                <p style="color:var(--muted);font-size:13px;line-height:1.6">O que já existe no protótipo e o que ainda falta construir no aplicativo:</p>
+                <div id="roadmapList"></div>
+              </div>
+            </div>
+
+            
+            <div class="screen2" id="screen-notif">
+              <div class="back-row"><button class="back-btn" onclick="closeScreen('screen-notif')">‹</button><h2 class="font-d">Notificações 🔔</h2><button class="chip" style="margin-left:auto" onclick="markAllRead()">Marcar como lidas</button></div>
+              <div class="screen2-scroll" id="notifList">
+                <div class="notif-item unread" onclick="closeScreen('screen-notif');switchTab('explorar')"><span class="nic">🎡</span><div style="flex:1"><b>Parquinho Orla Zona Sul chegou!</b><p>Um lugar novo e gratuito foi adicionado em Belém Novo. Que tal conhecer?</p></div><span class="when">agora</span></div>
+                <div class="notif-item unread" onclick="closeScreen('screen-notif');openScreen('screen-weather')"><span class="nic">🌦️</span><div style="flex:1"><b>Previsão de chuva sábado</b><p>Porto Alegre terá chuva à tarde. Veja lugares cobertos para salvar o passeio.</p></div><span class="when">1h</span></div>
+                <div class="notif-item unread" onclick="closeScreen('screen-notif');switchTab('favoritos')"><span class="nic">🗓️</span><div style="flex:1"><b>Seu roteiro do fim de semana está pronto</b><p>Montamos um plano com os seus favoritos. Bom fim de semana!</p></div><span class="when">3h</span></div>
+                <div class="notif-item" onclick="closeScreen('screen-notif');openDetail(3)"><span class="nic">⭐</span><div style="flex:1"><b>Parque Germânia atingiu 4,9</b><p>2.105 famílias avaliaram. Continua sendo o queridinho da Zona Norte.</p></div><span class="when">ontem</span></div>
+                <div class="notif-item" onclick="closeScreen('screen-notif');openScreen('screen-add')"><span class="nic">🎈</span><div style="flex:1"><b>Sua sugestão foi aprovada!</b><p>Obrigado por compartilhar um lugar para brincar com outras famílias.</p></div><span class="when">2 dias</span></div>
+              </div>
+            </div>
+
+            <div class="screen2" id="screen-evaluate">
+              <div class="back-row"><button class="back-btn" onclick="closeScreen('screen-evaluate')">‹</button><h2 class="font-d">Avaliar este lugar ⭐</h2></div>
+              <div class="screen2-scroll">
+                <p style="color:var(--muted);font-size:13px;line-height:1.6" id="evalParkName"></p>
+                <div class="field"><label>Sua nota</label><div class="stars-input" id="evalStars"></div></div>
+                <div class="field"><label>Como foi o passeio?</label><textarea id="evalText" rows="3" placeholder="Brinquedos, limpeza, sombra, banheiro... conta tudo!"></textarea></div>
+                <div class="field"><label>Fotos do passeio</label>
+                  <div class="photo-drop" id="evalPhotoDrop">📸 Toque para adicionar fotos<br><span style="font-size:11px;font-weight:600;color:#9D174D">no protótipo, entram fotinhas de exemplo</span></div>
+                  <div class="photo-grid" id="evalPhotoGrid"></div></div>
+                <button class="cta-big" id="evalSubmit">Publicar avaliação 🎉</button>
+              </div>
+            </div>
+
+            <div class="screen2" id="screen-gallery">
+              <div class="back-row"><button class="back-btn" onclick="closeScreen('screen-gallery')">‹</button><h2 class="font-d">Fotos do lugar 📸</h2></div>
+              <div class="screen2-scroll"><p style="color:var(--muted);font-size:13px;line-height:1.6" id="gallerySub"></p><div class="photo-grid" id="galleryGrid" style="grid-template-columns:1fr 1fr;margin-top:14px"></div></div>
+            </div>
+
+            <div class="screen2" id="screen-weather">
+              <div class="back-row"><button class="back-btn" onclick="closeScreen('screen-weather')">‹</button><h2 class="font-d">Modo dia de chuva 🌦️</h2></div>
+              <div class="screen2-scroll">
+                <div class="plan-card" style="margin-top:2px">
+                  <div class="plan-day">☀️ Clima em Porto Alegre — próximos dias</div>
+                  <div class="weather-days">
+                    <div class="wday"><b>HOJE</b><span class="wi">☀️</span><span>27°</span></div>
+                    <div class="wday rainy"><b>SÁB</b><span class="wi">🌧️</span><span>22°</span></div>
+                    <div class="wday rainy"><b>DOM</b><span class="wi">🌦️</span><span>23°</span></div>
+                    <div class="wday"><b>SEG</b><span class="wi">⛅</span><span>25°</span></div>
+                    <div class="wday"><b>TER</b><span class="wi">☀️</span><span>28°</span></div>
+                  </div>
+                  <p style="font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.6;margin-top:11px">Chuva chegando no fim de semana? Sem drama: ative o modo chuva e veja só lugares cobertos, com chuva animada no mapa.</p>
+                  <button class="cta-big" id="rainModeBtn" onclick="toggleRainMode()">🌦️ Ativar modo chuva</button>
+                </div>
+                <h3 class="font-d" style="font-size:18px;margin:20px 0 4px">Lugares cobertos para salvar o dia</h3>
+                <div id="weatherList"></div>
+              </div>
+            </div>
+
+            <div class="screen2" id="screen-share">
+              <div class="back-row"><button class="back-btn" onclick="closeScreen('screen-share')">‹</button><h2 class="font-d">Compartilhar passeio ↗</h2></div>
+              <div class="screen2-scroll">
+                <p style="color:var(--muted);font-size:13px;line-height:1.6" id="shareParkName"></p>
+                <button class="share-opt" id="shareWhats"><span class="sic" style="background:linear-gradient(135deg,#22C55E,#16A34A)">💬</span><span><b>WhatsApp</b><span>Mandar para outra família</span></span><span style="margin-left:auto">›</span></button>
+                <button class="share-opt" id="shareCopy"><span class="sic" style="background:linear-gradient(135deg,#00BBF9,#9B5DE5)">🔗</span><span><b>Copiar link</b><span>Colar onde quiser</span></span><span style="margin-left:auto">›</span></button>
+                <button class="share-opt" id="shareMail"><span class="sic" style="background:linear-gradient(135deg,#FFB703,#FF8500)">✉️</span><span><b>E-mail</b><span>Enviar com endereço e horário</span></span><span style="margin-left:auto">›</span></button>
+                <button class="share-opt" id="shareMore"><span class="sic" style="background:linear-gradient(135deg,#F15BB5,#FF5A76)">↗</span><span><b>Mais opções</b><span>Outros apps do celular</span></span><span style="margin-left:auto">›</span></button>
+                <div class="plan-card"><div class="plan-day">👨‍👩‍👧‍👦 Convite de família</div><p style="font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.6">Compartilhe este lugar e chamem outra família para o passeio. Crianças brincam juntas, adultos descansam!</p></div>
+              </div>
+            </div>
+
+            <div class="screen2" id="screen-settings">
+              <div class="back-row"><button class="back-btn" onclick="closeScreen('screen-settings')">‹</button><h2 class="font-d">Configurações e ajuda ⚙️</h2></div>
+              <div class="screen2-scroll">
+                <div class="switch-row"><div><b>🔔 Notificações</b><span>Lugares novos e alertas de chuva</span></div><button class="sw-toggle on" onclick="this.classList.toggle('on');toast('🔔 Preferência salva!')"></button></div>
+                <div class="switch-row"><div><b>📍 Localização</b><span>Ordenar por perto de mim</span></div><button class="sw-toggle" onclick="this.classList.toggle('on');toast('📍 Preferência salva!')"></button></div>
+                <div class="switch-row"><div><b>🔒 Perfil público</b><span>Outras famílias veem suas avaliações</span></div><button class="sw-toggle on" onclick="this.classList.toggle('on');toast('🔒 Preferência salva!')"></button></div>
+                <h3 class="font-d" style="font-size:18px;margin:22px 0 4px">Ajuda ❓</h3>
+                <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Como acho parques gratuitos?<span class="faq-chev">▾</span></button><div class="faq-a">Use o filtro “💚 Gratuitos” no Explorar ou toque nos pins verdes do Mapa. As pracinhas de bairro aparecem com a etiqueta Gratuito.</div></div>
+                <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Choveu! E agora?<span class="faq-chev">▾</span></button><div class="faq-a">Ative o Modo dia de chuva (no Mapa ou no seu perfil) para ver só lugares cobertos, como trampolins e espaços kids.</div></div>
+                <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Posso sugerir um lugar?<span class="faq-chev">▾</span></button><div class="faq-a">Sim! Toque no botão + rosa no Explorar, conte como é o lugar e envie. Ele entra na lista na hora, com a etiqueta NOVO!</div></div>
+                <div class="faq-item"><button class="faq-q" onclick="this.parentElement.classList.toggle('open')">Meus dados ficam onde?<span class="faq-chev">▾</span></button><div class="faq-a">Neste protótipo, tudo fica só no seu aparelho. No app final, você controla conta e privacidade aqui mesmo.</div></div>
+                <div class="plan-card"><div class="plan-day">🎡 Sobre o Brinca POA</div><p style="font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.6">Todos os parques, pracinhas gratuitas e espaços infantis pagos de Porto Alegre, bairro a bairro. Protótipo v3 — janeiro de 2027.</p></div>
+                <button class="cta-big" style="background:linear-gradient(135deg,#FF5A76,#F43F5E)" onclick="toast('👋 Até logo! Bom passeio!')">Sair da conta</button>
+              </div>
+            </div>
+
+            <div class="screen2" id="screen-admin">
+              <div class="back-row"><button class="back-btn" onclick="closeScreen('screen-admin')">‹</button><h2 class="font-d">Painel de curadoria 🛠️</h2></div>
+              <div class="screen2-scroll">
+                <p style="color:var(--muted);font-size:13px;line-height:1.6">Área interna (demonstração): aprove sugestões da comunidade e veja a lista crescer na hora.</p>
+                <div class="stat-row">
+                  <div class="stat-card" style="background:linear-gradient(135deg,#00BBF9,#9B5DE5)"><b id="statTotal">–</b><span>lugares</span></div>
+                  <div class="stat-card" style="background:linear-gradient(135deg,#22C55E,#8AC926)"><b id="statFree">–</b><span>gratuitos</span></div>
+                  <div class="stat-card" style="background:linear-gradient(135deg,#FFB703,#FF8500)"><b id="statPend">–</b><span>pendentes</span></div>
+                </div>
+                <h3 class="font-d" style="font-size:18px;margin:20px 0 2px">Sugestões aguardando ✨</h3>
+                <div id="adminList"></div>
+              </div>
+            </div>
+
+            <div class="onboard" id="onboarding">
+              <div style="display:flex;justify-content:flex-end"><button class="chip" onclick="finishOnboard()">Pular</button></div>
+              <div class="ob-slide on"><div class="ob-emoji">🎡</div><h2 class="font-d">Bem-vindo ao Brinca POA!</h2><p>Todos os parques, pracinhas gratuitas e espaços infantis pagos de Porto Alegre, bairro a bairro, num só lugar.</p></div>
+              <div class="ob-slide"><div class="ob-emoji">🗺️</div><h2 class="font-d">Encontre perto de você</h2><p>Filtre por bairro, idade e preço. Verde é gratuito, amarelo é pago. Tem até um dado da sorte para os dias indecisos.</p></div>
+              <div class="ob-slide"><div class="ob-emoji">🌧️</div><h2 class="font-d">Chuva? Sem drama!</h2><p>Ative o modo dia de chuva e veja só lugares cobertos. Favorite seus lugares e monte o roteiro do fim de semana.</p></div>
+              <div class="ob-dots" id="obDots"><i class="on"></i><i></i><i></i></div>
+              <div style="margin-top:auto;display:flex;gap:10px">
+                <button class="btn-favd" id="obBack" style="visibility:hidden" onclick="obStep(-1)">Voltar</button>
+                <button class="btn-go" id="obNext" onclick="obStep(1)">Próximo ›</button>
+              </div>
+            </div>
+
+            <button class="fab-add" id="fabAdd" aria-label="Sugerir lugar">＋</button>
+
+            <!-- DETALHE -->
+            <div class="detail" id="detail">
+              <div class="detail-scroll" id="detailScroll"></div>
+              <div class="d-actions" id="detailActions"></div>
+            </div>
+
+            <!-- BOTTOM SHEET -->
+            <div class="sheet-wrap" id="sheetWrap">
+              <div class="sheet-dim" onclick="closeSheet()"></div>
+              <div class="sheet sheet-grab" id="sheetEl">
+                <div class="handle"></div>
+                <h3 class="font-d">Procurando lugares novos ✨</h3>
+                <p class="s-sub">Estamos de olho em sites e notícias de Porto Alegre<br>para achar pracinhas e espaços que você ainda não conhece.</p>
+                <div class="scan-emoji" id="scanEmoji">🔭</div>
+                <div id="steps"></div>
+                <div class="progress"><i id="progBar"></i></div>
+                <div id="newPreviews"></div>
+                <button class="sheet-cta" id="sheetCta" onclick="finishVerify()">Ver os lugares novos na lista 🎉</button>
+              </div>
+            </div>
+
+            <div class="voice-overlay" id="voiceOverlay">
+              <div class="voice-mic">🎤</div>
+              <b class="font-d" style="color:#fff;font-size:22px;margin-top:20px;text-align:center">Ouvindo...</b>
+              <p style="color:#E0E7FF;font-size:13px;font-weight:600;text-align:center;margin-top:7px;line-height:1.55">Fale o nome de um parque ou bairro</p>
+              <button class="chip" style="margin-top:22px" onclick="closeVoice()">Cancelar</button>
+            </div>
+            <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+              <div class="lb-tile" id="lbTile"><b id="lbEmoji" style="position:relative;z-index:1"></b></div>
+              <p style="color:#fff;font-size:12.5px;font-weight:700;margin-top:16px">Toque para fechar</p>
+            </div>
+            <div class="toast" id="toast"></div>
+          </div>
+        </div>
+      </div>
+      <p class="phone-caption">Protótipo navegável · <b>Explorar → Mapa → Favoritos</b> · dados ilustrativos de POA</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const PARKS = [
+ {id:1,name:"Parque Farroupilha (Redenção)",emoji:"🌳",grad:"linear-gradient(135deg,#06D6A0,#22C55E 45%,#00BBF9)",type:"free",price:"Gratuito",age:"2–10 anos",rating:4.8,reviews:1240,bairro:"Farroupilha · Centro",addr:"Av. João Pessoa, s/n — Farroupilha",hours:"Todos os dias · 6h–22h",dist:"1,2 km",x:44,y:46,outdoor:true,adapted:true,parking:false,tags:{banheiro:true,cercada:false,sombra:true,adaptados:true,estacionamento:false,coberto:false},desc:"O clássico de POA: gramado gigante, pedalinhos, feirinha de domingo e parquinhos para todas as idades, no coração da Cidade Baixa."},
+ {id:2,name:"Parcão — Moinhos de Vento",emoji:"🛝",grad:"linear-gradient(135deg,#00BBF9,#9B5DE5 55%,#F15BB5)",type:"free",price:"Gratuito",age:"1–8 anos",rating:4.7,reviews:980,bairro:"Moinhos de Vento",addr:"Rua 24 de Outubro, s/n — Moinhos de Vento",hours:"Todos os dias · 7h–20h",dist:"2,8 km",x:38,y:30,outdoor:true,adapted:true,parking:true,tags:{banheiro:true,cercada:true,sombra:true,adaptados:true,estacionamento:true,coberto:false},desc:"Parquinho cercado e com sombra de sobra, banheiros limpos e lanchonetes pertinho. O preferido das famílias com bebês nos Moinhos."},
+ {id:3,name:"Parque Germânia",emoji:"🦒",grad:"linear-gradient(135deg,#FFB703,#FF8500 50%,#FF5A76)",type:"free",price:"Gratuito",age:"2–12 anos",rating:4.9,reviews:2105,bairro:"Zona Norte · Higienópolis",addr:"Av. Alemanha, 1050 — Navegantes",hours:"Ter a dom · 9h–18h",dist:"5,4 km",x:30,y:16,outdoor:true,adapted:true,parking:true,tags:{banheiro:true,cercada:true,sombra:true,adaptados:true,estacionamento:true,coberto:false},desc:"Um dos maiores parques da cidade: brinquedos temáticos enormes, áreas de piquenique e muito espaço para correr. Vale a visita no fim de semana."},
+ {id:4,name:"Orla do Guaíba",emoji:"⛵",grad:"linear-gradient(135deg,#00BBF9,#4CC9F0 40%,#9B5DE5)",type:"free",price:"Gratuito",age:"Todas as idades",rating:4.8,reviews:3320,bairro:"Centro Histórico · Orla",addr:"Av. Mauá, s/n — Centro Histórico",hours:"Todos os dias · 24h",dist:"1,8 km",x:62,y:52,outdoor:true,adapted:true,parking:true,tags:{banheiro:true,cercada:false,sombra:false,adaptados:true,estacionamento:true,coberto:false},desc:"Pôr do sol mais famoso de POA, pista de caminhada, playgrounds novos e food trucks. Perfeito para fechar o dia com a criançada."},
+ {id:5,name:"Parque Marinha do Brasil",emoji:"🎡",grad:"linear-gradient(135deg,#F15BB5,#FF5A76 50%,#FFB703)",type:"free",price:"Gratuito",age:"2–10 anos",rating:4.6,reviews:870,bairro:"Praia de Belas · Zona Sul",addr:"Av. Borges de Medeiros, 2035 — Praia de Belas",hours:"Todos os dias · 8h–20h",dist:"2,1 km",x:52,y:66,outdoor:true,adapted:true,parking:true,tags:{banheiro:true,cercada:true,sombra:true,adaptados:true,estacionamento:true,coberto:false},desc:"Quadras, pista de skate, academia ao ar livre e parquinho bem cuidado, coladinho no Gasômetro. Ótimo custo-benefício: zero reais."},
+ {id:6,name:"Praça da Matriz",emoji:"🏰",grad:"linear-gradient(135deg,#8AC926,#06D6A0 55%,#FFB703)",type:"free",price:"Gratuito",age:"1–6 anos",rating:4.4,reviews:412,bairro:"Centro Histórico",addr:"Praça Montevidéu, s/n — Centro Histórico",hours:"Todos os dias · 7h–21h",dist:"1,5 km",x:56,y:44,outdoor:true,adapted:false,parking:false,tags:{banheiro:false,cercada:false,sombra:true,adaptados:false,estacionamento:false,coberto:false},desc:"Pracinha charmosa em frente à Catedral, com brinquedos coloridos e sombra das figueiras. Boa parada rápida no Centro."},
+ {id:7,name:"Trampoline Park POA",emoji:"🤸",grad:"linear-gradient(135deg,#FF8500,#FF5A76 55%,#9B5DE5)",type:"paid",price:"Pago · R$ 49",age:"4–14 anos",rating:4.7,reviews:1560,bairro:"Zona Norte · Iguatemi",addr:"Av. Nilo Peçanha, 2000 — Zona Norte",hours:"Seg a dom · 10h–21h",dist:"6,1 km",x:26,y:24,outdoor:false,adapted:true,parking:true,tags:{banheiro:true,cercada:true,sombra:true,adaptados:true,estacionamento:true,coberto:true},desc:"Camas elásticas gigantes, parede de escalada e piscina de espuma. Salva qualquer dia de chuva — e cansa até os adolescentes."},
+ {id:8,name:"Espaço Kids Iguatemi",emoji:"🎠",grad:"linear-gradient(135deg,#F15BB5,#9B5DE5 55%,#00BBF9)",type:"paid",price:"Pago · R$ 35",age:"1–7 anos",rating:4.5,reviews:930,bairro:"Chácara das Pedras",addr:"Av. João Wallig, 1800 — Passo d'Areia",hours:"Seg a sáb · 10h–22h",dist:"6,8 km",x:20,y:12,outdoor:false,adapted:true,parking:true,tags:{banheiro:true,cercada:true,sombra:true,adaptados:true,estacionamento:true,coberto:true},desc:"Parquinho indoor dentro do shopping, com monitoras, área para bebês e fraldário. Parada certa entre uma compra e outra."},
+ {id:9,name:"Café Brincar — Moinhos",emoji:"☕",grad:"linear-gradient(135deg,#FFB703,#F15BB5 55%,#06D6A0)",type:"paid",price:"Pago · consumação",age:"0–6 anos",rating:4.8,reviews:640,bairro:"Moinhos de Vento",addr:"Rua Padre Chagas, 320 — Moinhos de Vento",hours:"Ter a dom · 9h–19h",dist:"3,0 km",x:34,y:36,outdoor:false,adapted:true,parking:true,tags:{banheiro:true,cercada:true,sombra:true,adaptados:true,estacionamento:true,coberto:true},desc:"Café com parquinho cercado no salão: os pequenos brincam à vista dos pais enquanto o café (e o bolo) chega à mesa. Fraldário no local."},
+ {id:10,name:"Parque Chico Mendes",emoji:"🌿",grad:"linear-gradient(135deg,#06D6A0,#8AC926 55%,#00BBF9)",type:"free",price:"Gratuito",age:"2–12 anos",rating:4.6,reviews:760,bairro:"Cidade Baixa",addr:"Av. João Pessoa, 1900 — Cidade Baixa",hours:"Todos os dias · 8h–20h",dist:"2,4 km",x:47,y:58,outdoor:true,adapted:true,parking:true,tags:{banheiro:true,cercada:false,sombra:true,adaptados:true,estacionamento:true,coberto:false},desc:"Área verde queridinha da Cidade Baixa, com playground, quadras e feirinhas. Sombra boa e clima de bairro."},
+ {id:11,name:"Praça da Tristeza",emoji:"🌻",grad:"linear-gradient(135deg,#FFD166,#FFB703 50%,#06D6A0)",type:"free",price:"Gratuito",age:"1–8 anos",rating:4.5,reviews:388,bairro:"Tristeza · Zona Sul",addr:"Av. Wenceslau Escobar, 2400 — Tristeza",hours:"Todos os dias · 7h–21h",dist:"7,3 km",x:40,y:82,outdoor:true,adapted:true,parking:false,tags:{banheiro:false,cercada:true,sombra:true,adaptados:true,estacionamento:false,coberto:false},desc:"Pracinha de bairro revitalizada na Zona Sul: balanços novos, área cercada e vizinhos sempre por perto."},
+ {id:12,name:"Parque Alim Pedro",emoji:"🛴",grad:"linear-gradient(135deg,#4CC9F0,#00BBF9 55%,#06D6A0)",type:"free",price:"Gratuito",age:"2–10 anos",rating:4.3,reviews:295,bairro:"Zona Norte · Sarandi",addr:"Av. Assis Brasil, 4000 — Sarandi",hours:"Todos os dias · 8h–20h",dist:"9,0 km",x:18,y:34,outdoor:true,adapted:true,parking:true,tags:{banheiro:true,cercada:false,sombra:false,adaptados:true,estacionamento:true,coberto:false},desc:"Espaço amplo da Zona Norte com pista de caminhada, playground adaptado e estacionamento fácil."}
+];
+const NEW_PARKS = [
+ {id:13,name:"Parquinho Orla Zona Sul",emoji:"🌊",grad:"linear-gradient(135deg,#00BBF9,#22D3EE 45%,#FFB703)",type:"free",price:"Gratuito",age:"1–8 anos",rating:4.7,reviews:58,bairro:"Belém Novo · Zona Sul",addr:"Av. Guaíba, 7800 — Belém Novo",hours:"Todos os dias · 8h–19h",dist:"14,2 km",x:55,y:90,outdoor:true,adapted:true,parking:true,isNew:true,tags:{banheiro:true,cercada:true,sombra:true,adaptados:true,estacionamento:true,coberto:false},desc:"Novinho na Orla Zona Sul: playground com vista para o Guaíba, área cercada e sombra nova. Ainda pouco conhecido — aproveite!"},
+ {id:14,name:"Arena Kids Indoor Leste",emoji:"🎪",grad:"linear-gradient(135deg,#FF5A76,#F15BB5 55%,#9B5DE5)",type:"paid",price:"Pago · R$ 39",age:"2–12 anos",rating:4.6,reviews:41,bairro:"Zona Leste · Partenon",addr:"Av. Bento Gonçalves, 6500 — Partenon",hours:"Ter a dom · 10h–20h",dist:"8,6 km",x:72,y:38,outdoor:false,adapted:true,parking:true,isNew:true,tags:{banheiro:true,cercada:true,sombra:true,adaptados:true,estacionamento:true,coberto:true},desc:"Espaço indoor recém-inaugurado na Zona Leste: circuitos de aventura, área baby e festa de aniversário. Dia de chuva resolvido!"}
+];
+
+let parks = [...PARKS];
+let favs = new Set(JSON.parse(localStorage.getItem('brinca_favs') || '[2,3]'));
+let filter = 'todos', bairro = 'Todos', query = '', verified = false, selectedPin = 2, currentDetail = null;
+const BAIRROS = ['Todos','Moinhos de Vento','Centro Histórico','Zona Sul','Zona Norte','Zona Leste','Cidade Baixa'];
+const FILTERS = [
+ {k:'todos',l:'✨ Todos'},{k:'free',l:'💚 Gratuitos'},{k:'paid',l:'⭐ Pagos'},
+ {k:'outdoor',l:'🌳 Ar Livre'},{k:'adapted',l:'♿ Adaptados'},{k:'parking',l:'🚗 Estacionamento'}
+];
+const heartSVG = '<svg viewBox="0 0 24 24"><path d="M12 20.5C7 16.5 3 13.3 3 9.3 3 6.4 5.2 4.5 7.7 4.5c1.7 0 3.4 1 4.3 2.5.9-1.5 2.6-2.5 4.3-2.5 2.5 0 4.7 1.9 4.7 4.8 0 4-4 7.2-9 11.2Z"/></svg>';
+const pinSVG = '<svg viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6" fill="currentColor" stroke="none"/></svg>';
+const starSVG = '<svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>';
+const $ = id => document.getElementById(id);
+const byId = id => parks.find(p=>p.id===id);
+
+function saveFavs(){ localStorage.setItem('brinca_favs', JSON.stringify([...favs])); }
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+
+function matchesBairro(p){
+  if(bairro==='Todos') return true;
+  if(bairro==='Zona Sul') return /Zona Sul|Tristeza|Belém Novo|Praia de Belas/.test(p.bairro);
+  if(bairro==='Zona Norte') return /Zona Norte|Sarandi|Higienópolis/.test(p.bairro);
+  if(bairro==='Zona Leste') return /Zona Leste|Partenon/.test(p.bairro);
+  return p.bairro.includes(bairro);
+}
+function matchesFilter(p){
+  if(filter==='free') return p.type==='free';
+  if(filter==='paid') return p.type==='paid';
+  if(filter==='outdoor') return p.outdoor;
+  if(filter==='adapted') return p.adapted;
+  if(filter==='parking') return p.tags.estacionamento;
+  return true;
+}
+function filtered(){
+  const q = query.trim().toLowerCase();
+  return parks.filter(p => matchesFilter(p) && matchesBairro(p) &&
+    (!q || (p.name+' '+p.bairro+' '+p.desc+' '+p.age).toLowerCase().includes(q)));
+}
+
+function renderChips(){
+  $('bairroChips').innerHTML = BAIRROS.map(b=>
+    `<button class="chip ${b===bairro?'on sky':''}" onclick="setBairro('${b}')">${b==='Todos'?'📍 Todos os bairros':b}</button>`).join('');
+  $('filterChips').innerHTML = FILTERS.map(f=>
+    `<button class="chip ${f.k===filter?'on '+(f.k==='free'?'green':f.k==='paid'?'sun':''):''}" onclick="setFilter('${f.k}')">${f.l}</button>`).join('');
+}
+function setBairro(b){ bairro=b; renderChips(); renderList(); }
+function setFilter(f){ filter=f; renderChips(); renderList(); }
+
+function tagRow(p){
+  const t=[];
+  t.push(`<span class="tag age">👶 ${p.age}</span>`);
+  if(p.outdoor) t.push(`<span class="tag">🌳 Ar livre</span>`); else t.push(`<span class="tag">🏠 Coberto</span>`);
+  if(p.tags.sombra) t.push(`<span class="tag">⛱️ Sombra</span>`);
+  if(p.tags.banheiro) t.push(`<span class="tag green">🚻 Banheiro</span>`);
+  if(p.tags.cercada) t.push(`<span class="tag">🛡️ Cercado</span>`);
+  if(p.tags.adaptados) t.push(`<span class="tag green">♿ Adaptado</span>`);
+  if(p.tags.estacionamento) t.push(`<span class="tag">🚗 Estacionamento</span>`);
+  return t.slice(0,4).join('');
+}
+function renderList(){
+  const list = filtered();
+  $('resultCount').textContent = `${list.length} ${list.length===1?'lugar':'lugares'} para brincar`;
+  $('freeCount').textContent = `${parks.filter(p=>p.type==='free').length} gratuitos em POA 💚`;
+  $('emptyState').style.display = list.length? 'none':'block';
+  $('parkList').innerHTML = list.map((p,i)=>`
+   <article class="card" style="animation-delay:${i*60}ms" onclick="openDetail(${p.id})">
+     <div class="cover" style="background:${p.grad}">
+       <span class="badge ${p.type==='free'?'free':'paid'}">${p.type==='free'?'💚 Gratuito':'⭐ '+p.price}</span>
+       ${p.isNew?'<span class="badge newb">NOVO!</span>':''}
+       <button class="fav-btn ${favs.has(p.id)?'faved':''}" onclick="event.stopPropagation();toggleFav(${p.id},this)" aria-label="Favoritar">${heartSVG}</button>
+       <span class="cover-name font-d">${p.name}</span>
+       <span class="big-emoji">${p.emoji}</span>
+     </div>
+     <div class="card-body">
+       <div class="card-top">
+         <div><div class="card-title font-d">${p.name}</div>
+         <div class="meta">${pinSVG}${p.bairro} · ${p.dist}</div></div>
+         <span class="rating">${starSVG}${p.rating.toFixed(1).replace('.',',')}</span>
+       </div>
+       <div class="tagrow">${tagRow(p)}</div>
+     </div>
+   </article>`).join('');
+  renderPins(); renderFavs();
+}
+
+function toggleFav(id, btn){
+  const p = byId(id);
+  if(favs.has(id)){ favs.delete(id); toast(`💔 ${p.name} saiu dos favoritos`); }
+  else{ favs.add(id); toast(`❤️ ${p.name} salvo nos favoritos!`); }
+  saveFavs(); updateBadge(true);
+  if(btn){ btn.classList.toggle('faved', favs.has(id)); btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+  renderFavs();
+  if(currentDetail===id) renderDetailActions(p);
+  document.querySelectorAll('.fav-btn').forEach(()=>{});
+  renderListSoft();
+}
+function renderListSoft(){ /* re-render mantendo scroll */
+  const v=$('view-explorar'); const y=v.scrollTop;
+  renderList(); v.scrollTop=y;
+}
+function updateBadge(bump){
+  const b=$('favBadge'); b.textContent=favs.size;
+  b.style.display = favs.size? 'flex':'none';
+  if(bump && favs.size){ b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+}
+
+function renderFavs(){
+  const list = parks.filter(p=>favs.has(p.id));
+  $('favSub').textContent = list.length? `${list.length} ${list.length===1?'lugar salvo':'lugares salvos'} para o próximo passeio` : 'Seus lugares guardados aparecem aqui';
+  $('favEmpty').style.display = list.length? 'none':'block';
+  $('favList').innerHTML = list.map((p,i)=>`
+   <div class="fav-row" style="animation-delay:${i*60}ms" onclick="openDetail(${p.id})">
+     <div class="mini-cover" style="background:${p.grad}"><span style="position:relative;z-index:1">${p.emoji}</span></div>
+     <div><b>${p.name}</b><span>${p.type==='free'?'💚 Gratuito':'⭐ '+p.price} · ${p.age} · ⭐ ${p.rating.toFixed(1).replace('.',',')}</span><br><span>📍 ${p.bairro}</span></div>
+     <button class="x" onclick="event.stopPropagation();toggleFav(${p.id})" aria-label="Remover">✕</button>
+   </div>`).join('');
+}
+
+/* ---------- MAPA ---------- */
+function renderPins(){
+  $('pins').innerHTML = parks.map(p=>`
+    <button class="pin ${p.type} ${selectedPin===p.id?'sel':''}" style="left:${p.x}%;top:${p.y}%"
+      onclick="selectPin(${p.id})" aria-label="${p.name}"><span class="pulse"></span><span>${p.emoji}</span></button>`).join('');
+  $('mapCount').textContent = parks.length;
+  const p = byId(selectedPin);
+  const mc = $('miniCard');
+  if(p){
+    mc.style.display='flex';
+    mc.innerHTML = `
+      <div class="mini-cover" style="background:${p.grad}"><span style="position:relative;z-index:1">${p.emoji}</span></div>
+      <div class="mc-info"><b>${p.name}</b>
+        <span>${p.type==='free'?'💚 Gratuito':'⭐ '+p.price} · 👶 ${p.age} · ⭐ ${p.rating.toFixed(1).replace('.',',')}</span></div>
+      <button class="mc-btn" onclick="openDetail(${p.id})">Ver detalhes</button>`;
+  } else mc.style.display='none';
+}
+function selectPin(id){ selectedPin=id; renderPins(); }
+
+/* ---------- DETALHE ---------- */
+function stars(r){ const full=Math.round(r); return '★'.repeat(full)+'☆'.repeat(5-full); }
+function openDetail(id){
+  const p = byId(id); if(!p) return;
+  currentDetail = id;
+  const checks = [
+    ['🚻 Banheiro / fraldário', p.tags.banheiro],
+    ['🛡️ Área cercada e segura', p.tags.cercada],
+    ['⛱️ Tem sombra', p.tags.sombra],
+    ['♿ Brinquedos adaptados', p.tags.adaptados],
+    ['🚗 Estacionamento fácil', p.tags.estacionamento],
+    ['☔ Coberto (dia de chuva)', p.tags.coberto],
+  ];
+  $('detailScroll').innerHTML = `
+    <div class="d-cover" style="background:${p.grad}">
+      <button class="round-btn" style="left:16px" onclick="closeDetail()">‹</button>
+      <button class="round-btn" style="right:16px" onclick="toggleFav(${p.id})"><span style="color:var(--coral);font-size:19px">${favs.has(p.id)?'❤️':'🤍'}</span></button>
+      ${p.isNew?'<span class="badge newb" style="top:100px">NOVO!</span>':''}
+      <span class="big-emoji">${p.emoji}</span>
+    </div>
+    <div class="d-body">
+      <h2 class="d-title font-d">${p.name}</h2>
+      <div class="d-stars"><span class="stars">${stars(p.rating)}</span> ${p.rating.toFixed(1).replace('.',',')} · ${p.reviews} avaliações de famílias</div>
+      <div class="tagrow">
+        <span class="badge ${p.type==='free'?'free':'paid'}" style="position:static">${p.type==='free'?'💚 Gratuito':p.price}</span>
+        <span class="tag age">👶 ${p.age}</span>
+        <span class="tag">${p.outdoor?'🌳 Ar livre':'🏠 Indoor'}</span>
+      </div>
+      <p class="d-desc">${p.desc}</p>
+      <div class="info-grid">
+        <div class="info-box"><label>📍 Endereço</label><b>${p.addr}</b></div>
+        <div class="info-box"><label>🕐 Horário</label><b>${p.hours}</b></div>
+        <div class="info-box"><label>🏙️ Bairro</label><b>${p.bairro} · ${p.dist}</b></div>
+        <div class="info-box"><label>🎟️ Valores</label><b>${p.type==='free'?'Grátis 🎉':'Consulte no local'}</b></div>
+      </div>
+      <h3 class="check-title font-d">Estrutura do lugar</h3>
+      ${checks.map(([l,ok])=>`<div class="check-item ${ok?'':'no'}"><span class="ce">${l.split(' ')[0]}</span><span style="flex:1">${l.slice(3)}</span><span class="ck">${ok?'✓':'–'}</span></div>`).join('')}
+    </div>`;
+  $('detailScroll').scrollTop = 0;
+  renderDetailActions(p);
+  $('detail').classList.add('open');
+}
+function renderDetailActions(p){
+  const faved = favs.has(p.id);
+  $('detailActions').innerHTML = `
+    <button class="btn-go" onclick="comoChegar(${p.id})">
+      <svg viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.8 18-3.7-7.5L3 9.8z"/></svg>Como chegar</button>
+    <button class="btn-favd ${faved?'faved':''}" onclick="toggleFav(${p.id});openDetailRefresh(${p.id})">
+      ${heartSVG}${faved?'Salvo':'Favoritar'}</button>`;
+}
+function openDetailRefresh(id){ const y=$('detailScroll').scrollTop; openDetail(id); $('detailScroll').scrollTop=y; }
+function closeDetail(){ $('detail').classList.remove('open'); currentDetail=null; }
+function comoChegar(id){
+  const p = byId(id);
+  toast(`🧭 Abrindo rota para ${p.name}...`);
+  setTimeout(()=>{ window.open('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.addr+' Porto Alegre RS'),'_blank'); },650);
+}
+
+/* ---------- ABAS ---------- */
+function switchTab(tab){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on', t.dataset.tab===tab));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const el = $('view-'+tab);
+  el.classList.remove('active'); void el.offsetWidth; el.classList.add('active');
+  if(tab==='favoritos') renderFavs();
+  if(tab==='mapa') renderPins();
+}
+
+/* ---------- VERIFICAR LUGARES NOVOS ---------- */
+const STEP_LABELS = [
+  '🔍 Varrendo sites e notícias de Porto Alegre...',
+  '🕐 Conferindo horários, valores e endereços...',
+  '📍 Organizando os achados por bairro...'
+];
+let verifying=false;
+$('btnVerify').addEventListener('click', ()=>{
+  if(verified){ toast('✨ Tudo atualizado! Nenhum lugar novo por enquanto.'); return; }
+  if(verifying) return;
+  verifying=true;
+  $('sheetWrap').classList.add('open');
+  $('sheetCta').classList.remove('show');
+  $('newPreviews').innerHTML='';
+  $('progBar').style.width='4%';
+  $('scanEmoji').textContent='🔭';
+  $('steps').innerHTML = STEP_LABELS.map((s,i)=>`
+    <div class="step" id="step${i}"><span class="dot">${i+1}</span><span>${s}</span></div>`).join('');
+  STEP_LABELS.forEach((_,i)=>{
+    setTimeout(()=>{ const el=$('step'+i); el.classList.add('run'); el.querySelector('.dot').textContent='◌'; }, 350+i*1150);
+    setTimeout(()=>{ const el=$('step'+i); el.classList.remove('run'); el.classList.add('done'); el.querySelector('.dot').textContent='✓';
+      $('progBar').style.width = ((i+1)/3*100)+'%';
+      if(i===STEP_LABELS.length-1) finishScan();
+    }, 350+(i+1)*1150);
+  });
+});
+function finishScan(){
+  $('scanEmoji').textContent='🎉';
+  $('newPreviews').innerHTML = NEW_PARKS.map(p=>`
+    <div class="new-preview">
+      <div class="mini-cover" style="background:${p.grad};width:46px;height:46px;font-size:24px"><span style="position:relative;z-index:1">${p.emoji}</span></div>
+      <div style="flex:1"><b>${p.name} <span style="color:var(--coral)">NOVO!</span></b><span>${p.bairro} · ${p.type==='free'?'Gratuito':p.price} · 👶 ${p.age}</span></div>
+    </div>`).join('');
+  $('sheetCta').classList.add('show');
+}
+function closeSheet(){ if(!verifying || verified) $('sheetWrap').classList.remove('open'); }
+function finishVerify(){
+  if(!verified){
+    parks = [...NEW_PARKS, ...parks];
+    verified = true;
+  }
+  verifying=false;
+  $('sheetWrap').classList.remove('open');
+  switchTab('explorar');
+  bairro='Todos'; filter='todos'; query=''; $('searchInput').value='';
+  renderChips(); renderList();
+  $('view-explorar').scrollTop=0;
+  toast('🎉 2 lugares novos chegaram na sua lista!');
+}
+
+/* ---------- BUSCA / RELÓGIO ---------- */
+$('searchInput').addEventListener('input', e=>{ query=e.target.value; renderList(); });
+function tickClock(){ const d=new Date(); $('clock').textContent = d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'); }
+tickClock(); setInterval(tickClock,30000);
+
+/* init */
+renderChips(); renderList(); updateBadge(false); renderPins();
+
+/* ===== v2: estado extra ===== */
+let ageFilter='all', sortMode='relevancia', diceRolling=false;
+const AGE_RANGES={'0-2':[0,2],'3-5':[3,5],'6-9':[6,9],'10+':[10,99]};
+function parseAge(a){ const m=String(a).match(/(\d+)\D+(\d+)/); if(m) return [+m[1],+m[2]]; if(/Todas/.test(a)) return [0,99]; const s=String(a).match(/(\d+)/); return s?[+s[1],+s[1]]:[0,99]; }
+function ageOK(p){ if(ageFilter==='all') return true; const [lo,hi]=AGE_RANGES[ageFilter]; const [a,b]=parseAge(p.age); return a<=hi && b>=lo; }
+function distNum(p){ const m=String(p.dist).match(/[\d.,]+/); return m? parseFloat(m[0].replace(',','.')):99; }
+
+/* confete */
+const CONFETTI_COLORS=['#F15BB5','#FFB703','#00BBF9','#22C55E','#9B5DE5','#FF5A76','#FF8500'];
+function confetti(n=90){
+  for(let i=0;i<n;i++){
+    const el=document.createElement('div'); el.className='confetti-piece';
+    const sz=6+Math.random()*8;
+    el.style.cssText=`left:${Math.random()*100}vw;width:${sz}px;height:${sz*(0.4+Math.random())}px;background:${CONFETTI_COLORS[i%CONFETTI_COLORS.length]};animation-duration:${1.6+Math.random()*1.8}s;animation-delay:${Math.random()*0.5}s;border-radius:${Math.random()>.5?'50%':'3px'}`;
+    document.body.appendChild(el); setTimeout(()=>el.remove(),4200);
+  }
+}
+/* brilhos e coracoes */
+function sparkles(anchorEl,count=10){
+  if(!anchorEl) return; const app=$('app'); const r=anchorEl.getBoundingClientRect(), ar=app.getBoundingClientRect();
+  const glyphs=['✨','⭐','💖','🎈','🌟'];
+  for(let i=0;i<count;i++){
+    const sp=document.createElement('span'); sp.className='sparkle'; sp.textContent=glyphs[i%glyphs.length];
+    sp.style.left=(r.left-ar.left+r.width/2)+'px'; sp.style.top=(r.top-ar.top+r.height/2)+'px';
+    const ang=Math.random()*Math.PI*2, d=46+Math.random()*66;
+    sp.style.setProperty('--dx',Math.cos(ang)*d+'px'); sp.style.setProperty('--dy',(Math.sin(ang)*d-30)+'px');
+    app.appendChild(sp); setTimeout(()=>sp.remove(),900);
+  }
+}
+function heartBurst(anchorEl){
+  if(!anchorEl) return; const app=$('app'); const r=anchorEl.getBoundingClientRect(), ar=app.getBoundingClientRect();
+  for(let i=0;i<6;i++){
+    const h=document.createElement('span'); h.className='heart-pop'; h.textContent=['💖','❤️','💗'][i%3];
+    h.style.left=(r.left-ar.left+r.width/2-10+(i-2.5)*9)+'px'; h.style.top=(r.top-ar.top)+'px';
+    h.style.animationDelay=(i*45)+'ms'; app.appendChild(h); setTimeout(()=>h.remove(),1100);
+  }
+}
+
+/* filtro por idade (injetado) */
+(function(){
+  const host=$('filterChips'); if(!host) return;
+  const wrap=document.createElement('div'); wrap.className='chips'; wrap.style.paddingTop='8px'; wrap.id='ageChips';
+  wrap.innerHTML=[['all','👶 Todas as idades'],['0-2','🍼 0–2 anos'],['3-5','🧒 3–5 anos'],['6-9','🎒 6–9 anos'],['10+','🚀 10+ anos']]
+    .map(([k,l])=>`<button class="chip age-chip ${k==='all'?'on':''}" data-age="${k}">${l}</button>`).join('');
+  host.after(wrap);
+  wrap.querySelectorAll('[data-age]').forEach(b=>b.addEventListener('click',()=>{
+    ageFilter=b.dataset.age;
+    wrap.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c===b));
+    renderList();
+  }));
+})();
+
+/* ordenacao */
+document.querySelectorAll('.sort-btn').forEach(b=>b.addEventListener('click',()=>{
+  sortMode=b.dataset.sort;
+  document.querySelectorAll('.sort-btn').forEach(x=>x.classList.toggle('on',x===b));
+  renderList();
+}));
+
+/* dado da sorte */
+$('diceBtn').addEventListener('click',()=>{
+  if(diceRolling) return; diceRolling=true;
+  const pool=filtered(); const res=$('diceResult'); const em=$('diceEmoji');
+  res.classList.remove('show'); em.classList.remove('dice-rolling'); void em.offsetWidth; em.classList.add('dice-rolling');
+  const faces=['🎲','🎯','🍀','⭐','🌈']; let i=0;
+  const iv=setInterval(()=>{ em.textContent=faces[i++%faces.length]; },110);
+  setTimeout(()=>{
+    clearInterval(iv); em.textContent='🎲'; em.classList.remove('dice-rolling'); diceRolling=false;
+    if(!pool.length){ toast('🧸 Nenhum lugar com esses filtros...'); return; }
+    const p=pool[Math.floor(Math.random()*pool.length)];
+    res.dataset.pid=p.id;
+    res.innerHTML=`<div class="mini-cover" style="background:${p.grad};width:52px;height:52px;font-size:27px"><span style="position:relative;z-index:1">${p.emoji}</span></div>
+      <div style="flex:1"><b style="font-size:14.5px">O dado escolheu: ${p.name} 🎉</b><br><span style="font-size:12px;color:var(--muted);font-weight:600">${p.type==='free'?'💚 Gratuito':'⭐ '+p.price} · 👶 ${p.age} · 📍 ${p.bairro}</span></div>
+      <span style="font-size:20px">›</span>`;
+    res.classList.add('show'); sparkles($('diceBtn'),12); confetti(45);
+  },850);
+});
+
+/* pull-to-refresh no Explorar */
+(function(){
+  const v=$('view-explorar'); let startY=null, pulling=false;
+  v.addEventListener('touchstart',e=>{ if(v.scrollTop<=0){ startY=e.touches[0].clientY; } },{passive:true});
+  v.addEventListener('touchmove',e=>{
+    if(startY===null||refreshing) return;
+    const dy=e.touches[0].clientY-startY;
+    if(dy>10){ pulling=true; const h=$('pullHint'); h.textContent=dy>75?'🎈 Solte para atualizar!':'🎈 Puxe para atualizar...'; h.classList.add('show'); }
+  },{passive:true});
+  v.addEventListener('touchend',e=>{
+    const h=$('pullHint'); h.classList.remove('show');
+    if(pulling && startY!==null && e.changedTouches[0].clientY-startY>75) fakeRefresh();
+    pulling=false; startY=null;
+  },{passive:true});
+})();
+let refreshing=false;
+function fakeRefresh(){
+  if(refreshing) return; refreshing=true;
+  const sk=$('skeletonBox'); sk.style.display='block'; $('parkList').style.opacity='.35';
+  setTimeout(()=>{
+    sk.style.display='none'; $('parkList').style.opacity='1'; refreshing=false;
+    renderList(); toast(verified?'✨ Lista atualizada! Nada de novo por aqui.':'🎈 Lista atualizada! Toque em “Verificar lugares novos”.');
+  },1300);
+}
+
+/* bottom sheet arrastavel + clique fora fecha */
+(function(){
+  const sheet=$('sheetEl'), wrap=$('sheetWrap'); let sy=null, dy=0, dragging=false;
+  sheet.addEventListener('pointerdown',e=>{ if(e.target.closest('button')) return; sy=e.clientY; dragging=true; sheet.classList.add('sheet-grabbing'); sheet.style.transition='none'; sheet.setPointerCapture(e.pointerId); });
+  sheet.addEventListener('pointermove',e=>{ if(!dragging) return; dy=Math.max(0,e.clientY-sy); sheet.style.transform=`translateY(${dy}px)`; });
+  const end=()=>{ if(!dragging) return; dragging=false; sheet.classList.remove('sheet-grabbing'); sheet.style.transition='';
+    if(dy>110){ sheet.style.transform=`translateY(${dy}px)`; if(verified||!verifying) closeSheet(); }
+    sheet.style.transform=''; dy=0; sy=null; };
+  sheet.addEventListener('pointerup',end); sheet.addEventListener('pointercancel',end);
+  wrap.addEventListener('pointerdown',e=>{ if(e.target===wrap.querySelector('.sheet-dim')){ if(verified||!verifying) closeSheet(); else { wrap.classList.remove('open'); wrap.classList.add('shake'); setTimeout(()=>wrap.classList.remove('shake'),500); setTimeout(()=>wrap.classList.add('open'),60); } } });
+})();
+
+/* mapa: chuva + rota animada */
+(function(){
+  const rain=$('mapRain');
+  rain.innerHTML=Array.from({length:26},()=>`<i style="left:${Math.random()*100}%;animation-delay:${(Math.random()*0.7).toFixed(2)}s"></i>`).join('');
+})();
+let routeOn=false;
+function drawRoute(){
+  const layer=$('routeLayer'); if(!layer) return;
+  if(!routeOn){ layer.innerHTML=''; return; }
+  const p=byId(selectedPin); if(!p) return;
+  const x1=46,y1=52,x2=p.x,y2=p.y;
+  layer.innerHTML=`
+    <svg style="position:absolute;inset:0;width:100%;height:100%;z-index:2" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path class="route-line" d="M ${x1} ${y1} C ${x1+8} ${y1-14}, ${x2-10} ${y2+12}, ${x2} ${y2}" fill="none" stroke="#9B5DE5" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    </svg>
+    <span class="route-badge" style="left:${Math.min(70,Math.max(4,(x1+x2)/2-9))}%;top:${Math.max(4,(y1+y2)/2-16)}%">🚶 ${p.dist} · ~${Math.max(4,Math.round(distNum(p)*4))} min</span>
+    <span style="position:absolute;left:${x1}%;top:${y1}%;transform:translate(-50%,-50%);z-index:3;font-size:20px">🧒</span>`;
+}
+
+/* telas secundarias genericas */
+function openScreen(id){ $(id).classList.add('open'); }
+function closeScreen(id){ $(id).classList.remove('open'); document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.tab==='explorar')); }
+function pickGroup(rowId,multi){
+  const row=$(rowId); if(!row) return;
+  row.querySelectorAll('.pick').forEach(b=>b.addEventListener('click',()=>{
+    if(multi){ b.classList.toggle('on'); }
+    else{ row.querySelectorAll('.pick').forEach(x=>x.classList.remove('on')); b.classList.add('on'); }
+    b.classList.remove('wiggle'); void b.offsetWidth; b.classList.add('wiggle');
+  }));
+}
+pickGroup('addTypeRow',false); pickGroup('addAgeRow',false); pickGroup('addStructRow',true); pickGroup('profAges',true);
+
+/* FAB sugerir lugar */
+$('fabAdd').addEventListener('click',e=>{ sparkles(e.currentTarget,8); openScreen('screen-add'); });
+
+/* formulario sugerir lugar */
+const PHOTO_POOL=[['🌳','linear-gradient(135deg,#06D6A0,#22C55E)'],['🛝','linear-gradient(135deg,#00BBF9,#9B5DE5)'],['🎠','linear-gradient(135deg,#F15BB5,#FFB703)'],['🧸','linear-gradient(135deg,#FFB703,#FF8500)'],['🌈','linear-gradient(135deg,#9B5DE5,#00BBF9)'],['🎈','linear-gradient(135deg,#FF5A76,#F15BB5)']];
+let photoIdx=0;
+$('photoDrop').addEventListener('click',()=>{
+  const [e,g]=PHOTO_POOL[photoIdx++%PHOTO_POOL.length];
+  const d=document.createElement('div'); d.className='ph'; d.style.background=g;
+  d.innerHTML=`<b>${e}</b><button class="del" onclick="event.stopPropagation();this.parentElement.remove()">✕</button>`;
+  $('photoGrid').appendChild(d); sparkles($('photoDrop'),6);
+});
+$('addSubmit').addEventListener('click',()=>{
+  const name=($('addName').value||'').trim()||'Pracinha Nova do Bairro';
+  const bairroSel=$('addBairro').value;
+  const typeEl=document.querySelector('#addTypeRow .pick.on'); const isPaid=typeEl&&typeEl.dataset.v==='paid';
+  const ageEl=document.querySelector('#addAgeRow .pick.on'); const age=ageEl?ageEl.dataset.v:'1–6 anos';
+  const struct={banheiro:false,cercada:false,sombra:false,adaptados:false,estacionamento:false,coberto:false};
+  document.querySelectorAll('#addStructRow .pick.on').forEach(b=>struct[b.dataset.k]=true);
+  const np={id:Date.now(),name,emoji:'🎈',grad:'linear-gradient(135deg,#F15BB5,#FFB703 55%,#00BBF9)',type:isPaid?'paid':'free',price:isPaid?'Pago · R$ 25':'Gratuito',age,rating:5.0,reviews:1,bairro:bairroSel,addr:'Endereço sugerido pela comunidade — '+bairroSel,hours:'A confirmar',dist:'— km',x:30+Math.random()*40,y:20+Math.random()*55,outdoor:!struct.coberto,adapted:struct.adaptados,parking:struct.estacionamento,isNew:true,tags:struct,desc:'Sugestão enviada pela comunidade Brinca POA. Obrigado por compartilhar um lugar para brincar! 🎈'};
+  parks.unshift(np); closeScreen('screen-add');
+  switchTab('explorar'); bairro='Todos'; filter='todos'; query=''; $('searchInput').value=''; renderChips(); renderList();
+  $('view-explorar').scrollTop=0; confetti(80); toast('🎉 Sugestão enviada! Seu lugar já está na lista.');
+});
+
+/* roteiro do fim de semana */
+function renderPlan(){
+  const host=$('planContent');
+  const favsList=parks.filter(p=>favs.has(p.id));
+  const free=p=>p.type==='free';
+  const pick=(arr,seed)=>arr.length?arr[Math.abs(seed)%arr.length]:null;
+  const sat1=pick(favsList,1)||pick(parks.filter(free),3);
+  const sat2=pick(parks.filter(p=>p.tags.coberto),5)||pick(parks,7);
+  const dom1=pick(parks.filter(free),9);
+  const row=(t,p,note)=>p?`<div class="plan-row" style="cursor:pointer" onclick="openDetail(${p.id})"><span class="pt">${t}</span><div class="mini-cover" style="background:${p.grad};width:44px;height:44px;font-size:23px;flex-shrink:0"><span style="position:relative;z-index:1">${p.emoji}</span></div><div style="flex:1"><b>${p.name}</b><span>${note} · ${p.bairro}</span></div><span>›</span></div>`:'';
+  host.innerHTML=`
+    <p style="color:var(--muted);font-size:13px;line-height:1.6">Montamos um roteirinho com os seus favoritos${favsList.length?'':' (favorita alguns lugares primeiro!)'}. Toque num item para ver os detalhes.</p>
+    <div class="plan-card"><div class="plan-day">☀️ Sábado de manhã</div>${row('9h30',sat1,'Começar o dia brincando')}</div>
+    <div class="plan-card"><div class="plan-day">🌧️ Sábado à tarde (se chover)</div>${row('15h',sat2,'Plano B coberto')}</div>
+    <div class="plan-card"><div class="plan-day">🎉 Domingo</div>${row('10h',dom1,'Fechar o fim de semana')} ${row('16h',pick(parks.filter(free),13),'Pôr do sol')}</div>
+    <button class="cta-big" onclick="confetti(60);toast('🗓️ Roteiro salvo! Bom fim de semana!')">Salvar roteiro 🎉</button>`;
+}
+
+/* roadmap de telas */
+const ROADMAP=[
+ ['🎡','Explorar (feed)','Saudação, busca, bairro, filtros e cards.','done'],
+ ['🗺️','Mapa interativo','Pins coloridos, Lago Guaíba e mini-card.','done'],
+ ['❤️','Favoritos','Lista de salvos com badge na barra.','done'],
+ ['🌳','Detalhes do parque','Capas, checklist, Como chegar e Favoritar.','done'],
+ ['✨','Verificar lugares novos','Bottom sheet com progresso animado.','done'],
+ ['🎲','Dado da sorte','Escolhe um passeio para quem está indeciso.','done'],
+ ['👶','Filtro por idade','0–2, 3–5, 6–9 e 10+ anos nos cards.','done'],
+ ['🎈','Sugerir um lugar','Formulário da comunidade com fotos.','proto'],
+ ['🗓️','Roteiro do fim de semana','Plano sábado/domingo montado dos favoritos.','proto'],
+ ['🏡','Perfil da família','Idades das crianças, bairro base e alertas.','proto'],
+ ['🧭','Rota animada no mapa','Linha pontilhada e tempo até o parque.','proto'],
+ ['🔔','Notificações','“Chegou pracinha nova no seu bairro!”','done'],
+ ['💬','Avaliações e fotos dos pais','Estrelas, comentários e fotos reais.','done'],
+ ['📸','Galeria do parque','Fotos enviadas pela comunidade nos detalhes.','done'],
+ ['🌦️','Modo dia de chuva','Filtro rápido de lugares cobertos + clima.','done'],
+ ['👨‍👩‍👧‍👦','Compartilhar passeio','Mandar o lugar para outra família (WhatsApp).','done'],
+ ['🏆','Favoritos por coleção','Listas: “perto de casa”, “dia de chuva”…','done'],
+ ['🔍','Busca por voz','Falar o nome do parque em vez de digitar.','done'],
+ ['⚙️','Configurações','Conta, privacidade, ajuda e sobre o app.','done'],
+ ['🎡','Onboarding','Boas-vindas em 3 telinhas na primeira abertura.','done'],
+ ['🛠️','Painel de curadoria','Aprovar sugestões da comunidade (interno).','done'],
+];
+$('roadmapList').innerHTML=ROADMAP.map(([ic,t,d,st])=>`
+  <div class="roadmap-item"><span class="ric">${ic}</span>
+    <div style="flex:1"><b>${t}</b><p>${d}</p></div>
+    <span class="pill-status ${st}">${st==='done'?'Pronto ✓':st==='proto'?'Protótipo':'A fazer'}</span></div>`).join('');
+
+/* hooks nas funcoes existentes */
+const _renderList=renderList;
+renderList=function(){
+  let list=filtered().filter(ageOK);
+  if(sortMode==='rating') list=[...list].sort((a,b)=>b.rating-a.rating);
+  if(sortMode==='dist') list=[...list].sort((a,b)=>distNum(a)-distNum(b));
+  if(sortMode==='reviews') list=[...list].sort((a,b)=>b.reviews-a.reviews);
+  $('resultCount').textContent=`${list.length} ${list.length===1?'lugar':'lugares'} para brincar`;
+  $('freeCount').textContent=`${parks.filter(p=>p.type==='free').length} gratuitos em POA 💚`;
+  $('emptyState').style.display=list.length?'none':'block';
+  $('parkList').innerHTML=list.map((p,i)=>`
+   <article class="card" style="animation-delay:${i*60}ms" onclick="openDetail(${p.id})">
+     <div class="cover" style="background:${p.grad}">
+       <span class="badge ${p.type==='free'?'free':'paid'}">${p.type==='free'?'💚 Gratuito':'⭐ '+p.price}</span>
+       ${p.isNew?'<span class="badge newb">NOVO!</span>':''}
+       <button class="fav-btn ${favs.has(p.id)?'faved':''}" onclick="event.stopPropagation();toggleFav(${p.id},this)" aria-label="Favoritar">${heartSVG}</button>
+       <span class="cover-name font-d">${p.name}</span>
+       <span class="big-emoji">${p.emoji}</span>
+     </div>
+     <div class="card-body">
+       <div class="card-top">
+         <div><div class="card-title font-d">${p.name}</div>
+         <div class="meta">${pinSVG}${p.bairro} · ${p.dist}</div></div>
+         <span class="rating">${starSVG}${p.rating.toFixed(1).replace('.',',')}</span>
+       </div>
+       <div class="tagrow">${tagRow(p)}</div>
+     </div>
+   </article>`).join('');
+  renderPins(); renderFavs();
+};
+const _toggleFav=toggleFav;
+toggleFav=function(id,btn){
+  const was=favs.has(id); _toggleFav(id,btn);
+  if(!was) heartBurst(btn);
+};
+const _openDetail=openDetail;
+openDetail=function(id){
+  _openDetail(id);
+  const acts=$('detailActions');
+  const go=acts.querySelector('.btn-go');
+  const share=document.createElement('button');
+  share.className='btn-favd'; share.style.borderColor='#9B5DE5'; share.style.color='#9B5DE5';
+  share.innerHTML='<span style="font-size:17px">↗</span>Compartilhar';
+  share.onclick=()=>{ const p=byId(id); sparkles(share,8); toast(`↗ Link de “${p.name}” copiado para compartilhar!`); if(navigator.clipboard) navigator.clipboard.writeText(location.href).catch(()=>{}); };
+  acts.insertBefore(share, acts.children[1]||null);
+  const favB=acts.querySelector('.btn-favd');
+  if(favB) favB.onclick=(e)=>{ toggleFav(id,favB); openDetailRefresh(id); if(favs.has(id)) heartBurst(favB); };
+};
+const _selectPin=selectPin;
+selectPin=function(id){ _selectPin(id); drawRoute(); };
+const _switchTab=switchTab;
+switchTab=function(tab){ _switchTab(tab); if(tab==='mapa'){ setTimeout(drawRoute,60); } };
+const _finishScan=finishScan;
+finishScan=function(){ _finishScan(); confetti(70); sparkles($('scanEmoji'),10); };
+const _closeDetail=closeDetail;
+closeDetail=function(){ routeOn=false; drawRoute(); _closeDetail(); };
+const _comoChegar=comoChegar;
+comoChegar=function(id){
+  const p=byId(id); closeDetail(); routeOn=true; switchTab('mapa');
+  const rain=$('mapRain');
+  if(p && !p.outdoor){ rain.style.display='block'; toast('🌧️ Dia de chuva? Sem problema: este lugar é coberto!'); }
+  else toast(`🧭 Rota até ${p?p.name:'parque'} no mapa!`);
+  setTimeout(drawRoute,80);
+};
+const _renderPins=renderPins;
+renderPins=function(){ _renderPins(); drawRoute(); };
+
+
+/* ===== v3: telas restantes ===== */
+let rainOnly=false, currentCollection='all', shareParkId=null, currentEvalPark=null, evalStars=5;
+const userReviews={};
+const REVIEW_POOL=[
+ ['🦊','Família Prado','linear-gradient(135deg,#F15BB5,#FFB703)',5,'Lugar maravilhoso! As crianças brincaram por horas e o banheiro estava limpo. Voltamos semana que vem.'],
+ ['🐼','Família Mendes','linear-gradient(135deg,#00BBF9,#9B5DE5)',5,'Tem sombra de sobra e os brinquedos são seguros. Ótimo para ir com bebês.'],
+ ['🦁','Família Rocha','linear-gradient(135deg,#22C55E,#8AC926)',4,'Estrutura boa e estacionamento fácil. Só senti falta de mais lanchonetes por perto.'],
+ ['🐸','Família Vieira','linear-gradient(135deg,#FFB703,#FF8500)',5,'Perfeito para aniversário! A equipe foi super atenciosa com as crianças.'],
+];
+function seedReviews(p){
+  const a=REVIEW_POOL[p.id%4], b=REVIEW_POOL[(p.id+1)%4];
+  return [
+    {av:a[0],name:a[1],grad:a[2],stars:a[3],text:a[4],when:'há 2 semanas'},
+    {av:b[0],name:b[1],grad:b[2],stars:b[3],text:b[4],when:'há 1 mês'}
+  ].concat(userReviews[p.id]||[]);
+}
+function starsStr(n){ return '★'.repeat(n)+'☆'.repeat(5-n); }
+
+/* renderList v3 (modo chuva) */
+const _v2renderList=renderList;
+renderList=function(){
+  let list=filtered().filter(ageOK);
+  if(rainOnly) list=list.filter(p=>p.tags.coberto);
+  if(sortMode==='rating') list=[...list].sort((a,b)=>b.rating-a.rating);
+  if(sortMode==='dist') list=[...list].sort((a,b)=>distNum(a)-distNum(b));
+  if(sortMode==='reviews') list=[...list].sort((a,b)=>b.reviews-a.reviews);
+  $('resultCount').textContent=`${list.length} ${list.length===1?'lugar':'lugares'} para brincar${rainOnly?' · ☔ só cobertos':''}`;
+  $('freeCount').textContent=`${parks.filter(p=>p.type==='free').length} gratuitos em POA 💚`;
+  $('emptyState').style.display=list.length?'none':'block';
+  $('parkList').innerHTML=list.map((p,i)=>`
+   <article class="card" style="animation-delay:${i*60}ms" onclick="openDetail(${p.id})">
+     <div class="cover" style="background:${p.grad}">
+       <span class="badge ${p.type==='free'?'free':'paid'}">${p.type==='free'?'💚 Gratuito':'⭐ '+p.price}</span>
+       ${p.isNew?'<span class="badge newb">NOVO!</span>':''}
+       <button class="fav-btn ${favs.has(p.id)?'faved':''}" onclick="event.stopPropagation();toggleFav(${p.id},this)" aria-label="Favoritar">${heartSVG}</button>
+       <span class="cover-name font-d">${p.name}</span><span class="big-emoji">${p.emoji}</span>
+     </div>
+     <div class="card-body">
+       <div class="card-top"><div><div class="card-title font-d">${p.name}</div>
+         <div class="meta">${pinSVG}${p.bairro} · ${p.dist}</div></div>
+         <span class="rating">${starSVG}${p.rating.toFixed(1).replace('.',',')}</span></div>
+       <div class="tagrow">${tagRow(p)}</div>
+     </div>
+   </article>`).join('');
+  renderPins(); renderFavs();
+};
+
+/* modo chuva */
+function toggleRainMode(){
+  rainOnly=!rainOnly;
+  const btn=$('rainModeBtn'); if(btn) btn.textContent=rainOnly?'☀️ Desativar modo chuva':'🌦️ Ativar modo chuva';
+  const tb=$('rainToggleBtn'); if(tb) tb.textContent=rainOnly?'☀️ Modo chuva ligado — toque para desligar':'🌦️ Modo dia de chuva';
+  const rain=$('mapRain'); if(rain) rain.style.display=rainOnly?'block':'none';
+  closeScreen('screen-weather'); switchTab('explorar'); renderList();
+  toast(rainOnly?'🌦️ Modo chuva ligado: só lugares cobertos!':'☀️ Modo chuva desligado. Bora para o parque!');
+  if(rainOnly) confetti(35);
+}
+function renderWeatherList(){
+  $('weatherList').innerHTML=parks.filter(p=>p.tags.coberto).map(p=>`
+   <div class="fav-row" onclick="openDetail(${p.id})">
+     <div class="mini-cover" style="background:${p.grad}"><span style="position:relative;z-index:1">${p.emoji}</span></div>
+     <div><b>${p.name}</b><span>${p.type==='free'?'💚 Gratuito':'⭐ '+p.price} · 👶 ${p.age}</span><br><span>📍 ${p.bairro} · ☔ Coberto</span></div>
+     <span style="margin-left:auto;font-size:19px">›</span>
+   </div>`).join('');
+}
+const _v2openWeather=openScreen;
+openScreen=function(id){ _v2openWeather(id); if(id==='screen-weather') renderWeatherList(); };
+
+/* colecoes de favoritos */
+const COLLECTIONS=[
+ ['all','🎡','Todas','todos','linear-gradient(135deg,#9B5DE5,#F15BB5)'],
+ ['perto','🏡','Perto de casa','até 3 km','linear-gradient(135deg,#00BBF9,#38BDF8)'],
+ ['chuva','🌧️','Dia de chuva','só cobertos','linear-gradient(135deg,#6366F1,#9B5DE5)'],
+ ['niver','🎂','Aniversário','festa garantida','linear-gradient(135deg,#F15BB5,#FF5A76)'],
+ ['natureza','🌳','Natureza','ao ar livre','linear-gradient(135deg,#22C55E,#8AC926)'],
+];
+function inCollection(p,c){
+  if(c==='all') return true;
+  if(c==='perto') return distNum(p)<=3;
+  if(c==='chuva') return p.tags.coberto;
+  if(c==='niver') return p.type==='paid'||p.rating>=4.8;
+  if(c==='natureza') return p.outdoor;
+  return true;
+}
+function renderCollections(){
+  const row=$('collectionRow'); if(!row) return;
+  row.innerHTML=COLLECTIONS.map(([k,e,t,s,g])=>{
+    const n=parks.filter(p=>favs.has(p.id)&&inCollection(p,k)).length;
+    return `<button class="collection-card ${currentCollection===k?'on':''}" style="background:${g}" onclick="setCollection('${k}')"><span class="ce2">${e}</span><b>${t}</b><span>${n} ${n===1?'lugar':'lugares'} · ${s}</span></button>`;
+  }).join('');
+}
+function setCollection(k){ currentCollection=k; renderCollections(); renderFavs(); }
+const _origRenderFavs=renderFavs;
+renderFavs=function(){
+  const all=parks.filter(p=>favs.has(p.id));
+  const list=all.filter(p=>inCollection(p,currentCollection));
+  const cname=(COLLECTIONS.find(c=>c[0]===currentCollection)||[])[2]||'';
+  $('favSub').textContent=all.length?`${all.length} ${all.length===1?'lugar salvo':'lugares salvos'}${currentCollection!=='all'?' · coleção '+cname:''}`:'Seus lugares guardados aparecem aqui';
+  $('favEmpty').style.display=all.length?'none':'block';
+  $('favList').innerHTML=list.length?list.map((p,i)=>`
+   <div class="fav-row" style="animation-delay:${i*60}ms" onclick="openDetail(${p.id})">
+     <div class="mini-cover" style="background:${p.grad}"><span style="position:relative;z-index:1">${p.emoji}</span></div>
+     <div><b>${p.name}</b><span>${p.type==='free'?'💚 Gratuito':'⭐ '+p.price} · ${p.age} · ⭐ ${p.rating.toFixed(1).replace('.',',')}</span><br><span>📍 ${p.bairro}</span></div>
+     <button class="x" onclick="event.stopPropagation();toggleFav(${p.id})" aria-label="Remover">✕</button>
+   </div>`).join(''):(all.length?`<div class="empty"><span class="e">🧺</span><b>Nada nesta coleção ainda</b><p>Favorite lugares que combinam com “${cname}”<br>para montar sua lista.</p></div>`:'');
+  renderCollections();
+};
+
+/* detalhes v3: galeria + avaliacoes + compartilhar */
+const _v2openDetail=openDetail;
+openDetail=function(id){
+  _v2openDetail(id);
+  const p=byId(id); if(!p) return;
+  const extra=document.createElement('div');
+  extra.style.padding='0 20px 16px';
+  const tiles=[p.emoji,'🛝','🌳','🎠'].map((e,i)=>`<div class="g-tile" style="background:${p.grad}" onclick="openLightbox('${e}',${id},${i})"><b>${e}</b><span class="gc">📸 foto ${i+1}</span></div>`).join('');
+  extra.innerHTML=`
+    <h3 class="check-title font-d" style="margin-top:4px">Fotos de famílias 📸</h3>
+    <div class="gallery-row">${tiles}<button class="g-tile" style="background:#FFF1F2;color:#BE185D;font-size:13px;font-weight:800;border:2.5px dashed #F9A8D4" onclick="openGallery(${p.id})">Ver<br>todas ›</button></div>
+    <h3 class="check-title font-d">O que as famílias dizem 💬</h3>
+    <div id="reviewList">${seedReviews(p).map(r=>`
+      <div class="review-card"><div class="review-head">
+        <span class="av" style="background:${r.grad}">${r.av}</span>
+        <div><b>${r.name}</b><span>${r.when}</span></div>
+        <span class="rstars">${starsStr(r.stars)}</span></div>
+        <p>${r.text}</p></div>`).join('')}
+    </div>
+    <button class="cta-big" onclick="openEvaluate(${p.id})">⭐ Avaliar este lugar</button>`;
+  $('detailScroll').appendChild(extra);
+  const shareBtn=$('detailActions').querySelectorAll('.btn-favd')[0];
+  if(shareBtn) shareBtn.onclick=()=>openShare(id);
+};
+function openLightbox(emoji,pid,i){
+  $('lbEmoji').textContent=emoji;
+  $('lbTile').style.background=(byId(pid)||{}).grad||'linear-gradient(135deg,#F15BB5,#FFB703)';
+  $('lightbox').classList.add('open');
+}
+function openGallery(id){
+  const p=byId(id); if(!p) return;
+  $('gallerySub').textContent=`Fotos de ${p.name} enviadas pelas famílias. Toque para ampliar.`;
+  const ems=[p.emoji,'🛝','🌳','🎠','🧸','🌈'];
+  $('galleryGrid').innerHTML=ems.map((e,i)=>`<div class="g-tile" style="background:${p.grad};width:100%;height:120px" onclick="openLightbox('${e}',${p.id},${i})"><b>${e}</b><span class="gc">📸 foto ${i+1}</span></div>`).join('');
+  openScreen('screen-gallery');
+}
+
+/* avaliar */
+function renderEvalStars(){
+  $('evalStars').innerHTML=[1,2,3,4,5].map(n=>`<button class="${n<=evalStars?'lit':''}" onclick="setEvalStars(${n})" aria-label="${n} estrela${n>1?'s':''}">★</button>`).join('');
+}
+function setEvalStars(n){ evalStars=n; renderEvalStars(); }
+function openEvaluate(id){
+  currentEvalPark=id; evalStars=5; renderEvalStars();
+  $('evalText').value=''; $('evalPhotoGrid').innerHTML='';
+  const p=byId(id); $('evalParkName').textContent=p?`Como foi visitar ${p.name}? Sua avaliação ajuda outras famílias de POA.`:'';
+  openScreen('screen-evaluate');
+}
+$('evalPhotoDrop').addEventListener('click',()=>{
+  const [e,g]=PHOTO_POOL[Math.floor(Math.random()*PHOTO_POOL.length)];
+  const d=document.createElement('div'); d.className='ph'; d.style.background=g;
+  d.innerHTML=`<b>${e}</b><button class="del" onclick="event.stopPropagation();this.parentElement.remove()">✕</button>`;
+  $('evalPhotoGrid').appendChild(d); sparkles($('evalPhotoDrop'),6);
+});
+$('evalSubmit').addEventListener('click',()=>{
+  const id=currentEvalPark; if(!id) return;
+  const txt=($('evalText').value||'').trim()||'Passeio ótimo! Recomendo para outras famílias.';
+  (userReviews[id]=userReviews[id]||[]).push({av:'🦊',name:'Família Silva',grad:'linear-gradient(135deg,#F15BB5,#FFB703)',stars:evalStars,text:txt,when:'agora mesmo'});
+  const p=byId(id); if(p){ p.rating=Math.min(5,Math.round(((p.rating*10)+evalStars)/11*10)/10); p.reviews++; }
+  closeScreen('screen-evaluate'); openDetail(id); renderList(); confetti(60);
+  toast('⭐ Avaliação publicada! Obrigado por compartilhar.');
+});
+
+/* compartilhar */
+function openShare(id){
+  shareParkId=id; const p=byId(id); if(!p) return;
+  $('shareParkName').textContent=`Que tal convidar outra família para ${p.name}? (${p.bairro} · ${p.type==='free'?'Gratuito':p.price})`;
+  openScreen('screen-share');
+}
+$('shareWhats').addEventListener('click',()=>{
+  const p=byId(shareParkId); if(!p) return;
+  sparkles($('shareWhats'),8);
+  window.open('https://wa.me/?text='+encodeURIComponent(`🎡 Vamos ao ${p.name} em POA? ${p.type==='free'?'É gratuito!':'Olha que legal:'} ${p.addr} — vi no Brinca POA!`),'_blank');
+});
+$('shareCopy').addEventListener('click',e=>{
+  sparkles(e.currentTarget,8);
+  if(navigator.clipboard) navigator.clipboard.writeText(location.href).catch(()=>{});
+  toast('🔗 Link copiado! Cola lá no grupo da família.');
+});
+$('shareMail').addEventListener('click',()=>{
+  const p=byId(shareParkId); if(!p) return;
+  location.href='mailto:?subject='+encodeURIComponent('Passeio no '+p.name)+'&body='+encodeURIComponent(`${p.name}\n${p.addr} — ${p.bairro}\nHorário: ${p.hours}\nVi no Brinca POA!`);
+});
+$('shareMore').addEventListener('click',async e=>{
+  const p=byId(shareParkId);
+  if(navigator.share && p){ try{ await navigator.share({title:p.name,text:'Vamos ao '+p.name+'? Vi no Brinca POA!',url:location.href}); }catch(_){} }
+  else{ sparkles(e.currentTarget,8); toast('↗ Escolha um app para compartilhar este passeio!'); }
+});
+
+/* notificacoes */
+function markAllRead(){
+  document.querySelectorAll('#notifList .unread').forEach(el=>el.classList.remove('unread'));
+  const b=$('bellBadge'); if(b) b.style.display='none';
+  toast('🔔 Tudo lido por aqui!');
+}
+
+/* busca por voz */
+let voiceTimer=null;
+function closeVoice(){ clearTimeout(voiceTimer); $('voiceOverlay').classList.remove('open'); }
+$('micBtn').addEventListener('click',()=>{
+  $('voiceOverlay').classList.add('open');
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  let done=false;
+  const apply=q=>{ if(done) return; done=true; closeVoice(); query=q; $('searchInput').value=q; renderList(); toast(`🎤 Buscando por “${q}”`); };
+  if(SR){
+    try{
+      const r=new SR(); r.lang='pt-BR'; r.interimResults=false;
+      r.onresult=e=>apply(e.results[0][0].transcript);
+      r.onerror=()=>{ voiceTimer=setTimeout(()=>apply('Parque Farroupilha'),1600); };
+      r.start(); voiceTimer=setTimeout(()=>{ try{r.stop();}catch(_){} apply('Parque Farroupilha'); },4500);
+      return;
+    }catch(_){}
+  }
+  voiceTimer=setTimeout(()=>apply('Parque Farroupilha'),1800);
+});
+
+/* curadoria */
+let pendingQueue=[
+ {name:'Pracinha da Praça XV',bairro:'Centro Histórico',type:'free',age:'1–6 anos',emoji:'🏰',grad:'linear-gradient(135deg,#F15BB5,#FFB703)',desc:'Sugestão da Família Prado: brinquedos novos, sombra e banheiro perto.',by:'Família Prado'},
+ {name:'Jump Kids Partenon',bairro:'Zona Leste',type:'paid',age:'4–12 anos',emoji:'🤸',grad:'linear-gradient(135deg,#00BBF9,#9B5DE5)',desc:'Espaço indoor com camas elásticas, recém-inaugurado na Zona Leste.',by:'Família Rocha'},
+ {name:'Parquinho Belém Velho',bairro:'Zona Sul',type:'free',age:'2–8 anos',emoji:'🌻',grad:'linear-gradient(135deg,#8AC926,#06D6A0)',desc:'Pracinha revitalizada com área cercada e academia ao ar livre.',by:'Família Mendes'},
+];
+function renderAdmin(){
+  $('statTotal').textContent=parks.length;
+  $('statFree').textContent=parks.filter(p=>p.type==='free').length;
+  $('statPend').textContent=pendingQueue.length;
+  $('adminList').innerHTML=pendingQueue.length?pendingQueue.map((q,i)=>`
+   <div class="admin-item">
+     <div style="display:flex;gap:11px;align-items:center">
+       <div class="mini-cover" style="background:${q.grad};width:50px;height:50px;font-size:26px"><span style="position:relative;z-index:1">${q.emoji}</span></div>
+       <div><b>${q.name}</b><span style="font-size:11.5px;color:var(--muted);font-weight:700">📍 ${q.bairro} · ${q.type==='free'?'💚 Gratuito':'⭐ Pago'} · 👶 ${q.age}</span></div>
+     </div>
+     <p>${q.desc}<br><span style="color:#F472B6;font-weight:800">Enviado por ${q.by}</span></p>
+     <div class="admin-actions">
+       <button class="btn-approve" onclick="approveSuggestion(${i})">✓ Aprovar e publicar</button>
+       <button class="btn-reject" onclick="rejectSuggestion(${i})">Rejeitar</button>
+     </div>
+   </div>`).join(''):`<div class="empty"><span class="e">🎉</span><b>Tudo em dia!</b><p>Nenhuma sugestão aguardando.<br>Novas sugestões da comunidade aparecem aqui.</p></div>`;
+}
+function approveSuggestion(i){
+  const q=pendingQueue[i]; if(!q) return;
+  parks.unshift({id:Date.now()+i,name:q.name,emoji:q.emoji,grad:q.grad,type:q.type,price:q.type==='free'?'Gratuito':'Pago · R$ 29',age:q.age,rating:5.0,reviews:1,bairro:q.bairro,addr:q.bairro+' — Porto Alegre, RS',hours:'A confirmar',dist:'— km',x:28+Math.random()*44,y:18+Math.random()*58,outdoor:q.type==='free',adapted:true,parking:true,isNew:true,tags:{banheiro:true,cercada:true,sombra:true,adaptados:true,estacionamento:true,coberto:q.type==='paid'},desc:q.desc});
+  pendingQueue.splice(i,1); renderAdmin(); renderList(); confetti(50);
+  toast(`🎉 “${q.name}” publicado no Brinca POA!`);
+}
+function rejectSuggestion(i){
+  const q=pendingQueue[i]; pendingQueue.splice(i,1); renderAdmin();
+  toast(`🗑️ Sugestão “${q? q.name:''}” rejeitada.`);
+}
+/* sugestoes do formulario entram na fila */
+const _v2addSubmit=$('addSubmit');
+document.addEventListener('click',e=>{
+  if(e.target && e.target.id==='addSubmit'){
+    setTimeout(()=>{
+      const nm=($('addName').value||'').trim()||'Pracinha Nova do Bairro';
+      pendingQueue.unshift({name:nm,bairro:$('addBairro').value,type:'free',age:'1–6 anos',emoji:'🎈',grad:'linear-gradient(135deg,#F15BB5,#FFB703)',desc:'Sugestão enviada pelo formulário “Sugerir um lugar”.',by:'Família Silva'});
+    },50);
+  }
+});
+
+/* onboarding */
+let obIndex=0;
+function showOnboard(){ obIndex=0; renderOb(); $('onboarding').classList.add('open'); }
+function renderOb(){
+  document.querySelectorAll('.ob-slide').forEach((el,i)=>el.classList.toggle('on',i===obIndex));
+  document.querySelectorAll('#obDots i').forEach((el,i)=>el.classList.toggle('on',i===obIndex));
+  $('obBack').style.visibility=obIndex===0?'hidden':'visible';
+  $('obNext').textContent=obIndex===2?'Começar a brincar 🎉':'Próximo ›';
+}
+function obStep(d){
+  if(d>0 && obIndex===2){ finishOnboard(); return; }
+  obIndex=Math.max(0,Math.min(2,obIndex+d)); renderOb();
+}
+function finishOnboard(){
+  $('onboarding').classList.remove('open');
+  try{ localStorage.setItem('brinca_onboarded','1'); }catch(_){}
+  confetti(45); toast('🎡 Bem-vindo ao Brinca POA! Bora brincar!');
+}
+if(!localStorage.getItem('brinca_onboarded')) showOnboard();
+renderCollections(); renderWeatherList();
+
+</script>
+</body>
+</html>
