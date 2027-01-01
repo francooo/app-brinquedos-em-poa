@@ -1,7 +1,8 @@
 import { type FeatureKey, formatAge, formatPrice, formatRating, isNewPlace } from '@brinca/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Linking, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Share, StyleSheet, Text, View } from 'react-native';
+import Animated, { Extrapolation, interpolate, useAnimatedRef, useAnimatedStyle, useScrollOffset } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Cover } from '../../src/components/Cover';
 import { FavoriteButton } from '../../src/components/FavoriteButton';
@@ -32,6 +33,10 @@ export default function PlaceDetails() {
   const { places, isPending } = usePlaces();
   const [now] = useState(() => Date.now());
   const place = places.find((p) => p.id === id);
+  const scroller = useAnimatedRef<Animated.ScrollView>();
+  const offset = useScrollOffset(scroller);
+  // Ao passar da capa, um fundo separa os botões do texto que rola por baixo.
+  const headerStyle = useAnimatedStyle(() => ({ opacity: interpolate(offset.value, [140, 190], [0, 1], Extrapolation.CLAMP) }));
 
   if (!place) {
     return (
@@ -60,7 +65,7 @@ export default function PlaceDetails() {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+      <Animated.ScrollView ref={scroller} contentContainerStyle={{ paddingBottom: 24 }}>
         <Cover gradient={place.gradient} emoji={place.emoji} emojiSize={124} height={230 + insets.top} floating />
         <View style={styles.body}>
           <View style={styles.badges}>
@@ -100,7 +105,8 @@ export default function PlaceDetails() {
             Horários e valores podem mudar. Vale confirmar com o lugar antes de sair.
           </Text>
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+      <Animated.View pointerEvents="none" style={[styles.header, { height: insets.top + 64 }, headerStyle]} />
 
       <Press onPress={goBack} accessibilityLabel="Voltar" style={[styles.round, { top: insets.top + 10, left: 16 }]}>
         <Icon name="back" color={colors.ink} />
@@ -145,6 +151,7 @@ const styles = StyleSheet.create({
   feature: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, borderBottomWidth: 1, borderBottomColor: '#F5E9CC' },
   featureLabel: { flex: 1, fontFamily: fonts.body, fontSize: 14.5, color: colors.ink },
   featureAnswer: { fontFamily: fonts.body, fontSize: 12.5, color: colors.muted },
+  header: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.cream, borderBottomWidth: 1, borderBottomColor: colors.line },
   round: {
     position: 'absolute', width: 44, height: 44, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.94)',
