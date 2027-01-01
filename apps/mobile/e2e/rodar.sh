@@ -6,7 +6,9 @@ mkdir -p telas
 node apps/mobile/e2e/api-falsa.mjs > telas/api.log 2>&1 &
 server=$!
 adb reverse tcp:3333 tcp:3333
-adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+# Avisos do próprio sistema (como o launcher travado) cobririam o app. Uma falha do app ainda reprova o percurso.
+adb shell settings put global hide_error_dialogs 1
+adb install -r app-release.apk
 adb logcat -c
 (cd telas && maestro test --debug-output maestro "$root/apps/mobile/e2e/percurso.yaml")
 status=$?
