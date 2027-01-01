@@ -56,3 +56,4 @@ jobs:
         with:
           name: telas-${{ github.run_number }}
           path: telas/
+          include-hidden-files: true

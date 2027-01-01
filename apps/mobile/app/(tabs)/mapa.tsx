@@ -1,6 +1,6 @@
 import { formatAge, formatPrice, formatRating } from '@brinca/shared';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CityMap } from '../../src/components/CityMap';
 import { Cover } from '../../src/components/Cover';
@@ -14,6 +14,9 @@ export default function MapScreen() {
   const insets = useSafeAreaInsets();
   const { places } = usePlaces();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const window = useWindowDimensions();
+  // O mapa termina acima da barra inferior, para o cartão do lugar nunca ficar escondido.
+  const mapHeight = Math.max(360, Math.min(640, window.height - insets.top - insets.bottom - TAB_BAR_SPACE - 130));
   const pinned = places.filter((p) => p.mapX !== null && p.mapY !== null);
   const selected = pinned.find((p) => p.id === selectedId);
 
@@ -28,10 +31,12 @@ export default function MapScreen() {
           <Legend color={colors.sunyellow} label="Pago" />
         </View>
       </View>
-      <Text style={[text.body, { marginBottom: 12 }]}>Toque num pin para ver o lugar. As posições são aproximadas.</Text>
+      <Text style={[text.body, { marginBottom: 12 }]}>
+        {pinned.length} {pinned.length === 1 ? 'lugar marcado' : 'lugares marcados'}. Toque num pin para ver. As posições são aproximadas.
+      </Text>
 
       <View>
-        <CityMap places={pinned} selectedId={selected?.id ?? null} onSelect={setSelectedId} height={500} />
+        <CityMap places={pinned} selectedId={selected?.id ?? null} onSelect={setSelectedId} height={mapHeight} />
         {selected && (
           <View style={[styles.mini, shadows.float]} accessibilityLiveRegion="polite">
             <Cover gradient={selected.gradient} emoji={selected.emoji} emojiSize={28} height={58} centered style={styles.cover} />
@@ -49,9 +54,6 @@ export default function MapScreen() {
           </View>
         )}
       </View>
-      <Text style={[text.body, { textAlign: 'center', marginTop: 12 }]}>
-        📍 {pinned.length} {pinned.length === 1 ? 'lugar marcado' : 'lugares marcados'} em Porto Alegre
-      </Text>
     </ScrollView>
   );
 }

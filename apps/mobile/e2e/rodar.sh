@@ -11,5 +11,8 @@ adb logcat -c
 (cd telas && maestro test --debug-output maestro "$root/apps/mobile/e2e/percurso.yaml")
 status=$?
 adb logcat -d -s ReactNativeJS:V AndroidRuntime:E > telas/app.log
+# As capturas ficam onde o Maestro decidir: junta todas num lugar só.
+find telas "$HOME/.maestro/tests" -name '*.png' -not -path 'telas/capturas/*' -print0 2>/dev/null |
+  while IFS= read -r -d '' file; do mkdir -p telas/capturas && cp "$file" telas/capturas/; done
 kill "$server"
 exit "$status"
