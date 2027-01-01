@@ -1,6 +1,7 @@
 // Abre /curadoria no Chrome e percorre o fluxo da equipe. Exige a API local em
 // http://127.0.0.1:3333 com CURATOR_TOKEN=local e um banco de teste vazio.
 import assert from 'node:assert/strict';
+import { Buffer } from 'node:buffer';
 import { spawn } from 'node:child_process';
 import { mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
