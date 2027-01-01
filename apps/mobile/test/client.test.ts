@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import tokens from '../../../docs/kit/02-design-system/design-tokens.json';
 import { createApi } from '../src/api/client';
 import { colors } from '../src/theme/tokens';
 
@@ -22,10 +22,9 @@ describe('createApi', () => {
 });
 
 it('a paleta do app é igual à do kit', () => {
-  const url = new URL('../../../docs/kit/02-design-system/design-tokens.json', import.meta.url);
-  const kit = JSON.parse(readFileSync(url, 'utf8')).color as Record<string, { value: string }>;
-  for (const [name, { value }] of Object.entries(kit)) {
-    const key = { 'parkgreen-light': 'lime', 'card-border': 'cardBorder' }[name] ?? name;
+  for (const [name, { value }] of Object.entries(tokens.color)) {
+    const renamed: Record<string, string> = { 'parkgreen-light': 'lime', 'card-border': 'cardBorder' };
+    const key = renamed[name] ?? name;
     expect(colors[key as keyof typeof colors], name).toBe(value);
   }
 });
