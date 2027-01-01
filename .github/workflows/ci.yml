@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Lint, run: npm run lint }
+          - { name: Tipos, run: npm run typecheck }
+          - { name: Testes do app e das regras, run: npm test -w @brinca/shared -w @brinca/mobile }
+          - { name: Versões homologadas do Expo, run: cd apps/mobile && npx --yes expo-doctor }
+          - { name: Bundle Android, run: cd apps/mobile && npx expo export --platform android }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: ${{ matrix.run }}
+
+  api:
+    name: Testes da API
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: brinca_test }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test -w @brinca/api
+        env: { TEST_DATABASE_URL: 'postgresql://postgres:postgres@localhost:5432/brinca_test' }
+      - run: npm run build -w @brinca/api
+
+  secrets:
+    name: Segredos no repositório
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: bash .github/scripts/scan-secrets.sh repo
