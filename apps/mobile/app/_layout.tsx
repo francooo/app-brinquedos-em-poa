@@ -8,7 +8,10 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { ToastProvider } from '../src/components/Toast';
+import { LocationProvider } from '../src/hooks/useLocation';
+import { loadState } from '../src/state/app';
 import { colors } from '../src/theme/tokens';
 
 void SplashScreen.preventAutoHideAsync();
@@ -24,7 +27,12 @@ export default function RootLayout() {
     PlusJakartaSans_500Medium,
     PlusJakartaSans_800ExtraBold,
   });
-  const ready = loaded || error !== null;
+  const [stateLoaded, setStateLoaded] = useState(false);
+  const ready = (loaded || error !== null) && stateLoaded;
+
+  useEffect(() => {
+    void loadState().then(() => setStateLoaded(true));
+  }, []);
 
   useEffect(() => {
     if (ready) SplashScreen.hide();
@@ -33,9 +41,17 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: WEEK, buster: '1' }}>
+    <PersistQueryClientProvider client={queryClient} persistOptions={{ persister, maxAge: WEEK, buster: '2' }}>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }} />
+      <LocationProvider>
+        <ToastProvider>
+          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="boas-vindas" options={{ animation: 'fade' }} />
+            <Stack.Screen name="lugar/[id]" options={{ animation: 'slide_from_right' }} />
+          </Stack>
+        </ToastProvider>
+      </LocationProvider>
     </PersistQueryClientProvider>
   );
 }

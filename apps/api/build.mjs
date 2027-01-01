@@ -25,8 +25,13 @@ await writeFile(
     launcherType: 'Nodejs',
     shouldAddHelpers: false,
     regions: ['gru1'],
-    maxDuration: 15,
+    maxDuration: 300,
   }),
 );
 await writeFile(`${fn}/package.json`, JSON.stringify({ type: 'commonjs' }));
-await writeFile(`${out}/config.json`, JSON.stringify({ version: 3, routes: [{ src: '/.*', dest: '/index' }] }));
+await writeFile(`${out}/config.json`, JSON.stringify({
+  version: 3,
+  routes: [{ src: '/.*', dest: '/index' }],
+  // Segundas-feiras às 6h em Porto Alegre (9h UTC).
+  crons: [{ path: '/cron/discovery', schedule: '0 9 * * 1' }],
+}));
