@@ -1,0 +1,212 @@
+import { type AgeFilter, type AreaFilter, type CategoryFilter, filterPlaces, type PlaceWithDistance, type SortMode } from '@brinca/shared';
+import { useCallback, useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Icon } from '../../src/components/Icon';
+import { NewPlacesSheet } from '../../src/components/NewPlacesSheet';
+import { PlaceCard } from '../../src/components/PlaceCard';
+import { TAB_BAR_SPACE } from '../../src/components/TabBar';
+import { useToast } from '../../src/components/Toast';
+import { Chip, EmptyState, GradientButton, type GradientColors, Press, type as text } from '../../src/components/ui';
+import { useLocation } from '../../src/hooks/useLocation';
+import { usePlaces } from '../../src/hooks/usePlaces';
+import { colors, fonts, gradients, radii } from '../../src/theme/tokens';
+
+interface Option<T> {
+  value: T;
+  label: string;
+  palette?: GradientColors;
+}
+
+const AREAS: Option<AreaFilter>[] = [
+  { value: null, label: '📍 Todos os bairros' },
+  { value: { neighborhood: 'Moinhos de Vento' }, label: 'Moinhos de Vento' },
+  { value: { neighborhood: 'Centro Histórico' }, label: 'Centro Histórico' },
+  { value: { neighborhood: 'Cidade Baixa' }, label: 'Cidade Baixa' },
+  { value: { zone: 'sul' }, label: 'Zona Sul' },
+  { value: { zone: 'norte' }, label: 'Zona Norte' },
+  { value: { zone: 'leste' }, label: 'Zona Leste' },
+];
+const CATEGORIES: Option<CategoryFilter>[] = [
+  { value: 'all', label: '✨ Todos' },
+  { value: 'free', label: '💚 Gratuitos', palette: gradients.free },
+  { value: 'paid', label: '⭐ Pagos', palette: gradients.paid },
+  { value: 'outdoor', label: '🌳 Ar livre' },
+  { value: 'accessible', label: '♿ Adaptados' },
+  { value: 'parking', label: '🚗 Estacionamento' },
+];
+const AGES: Option<AgeFilter>[] = [
+  { value: 'all', label: '👶 Todas as idades' },
+  { value: '0-2', label: '🍼 0–2 anos' },
+  { value: '3-5', label: '🧒 3–5 anos' },
+  { value: '6-9', label: '🎒 6–9 anos' },
+  { value: '10+', label: '🚀 10+ anos' },
+];
+const SORTS: Option<SortMode>[] = [
+  { value: 'relevance', label: '✨ Relevância' },
+  { value: 'rating', label: '⭐ Melhor avaliados' },
+  { value: 'distance', label: '📍 Perto de mim' },
+  { value: 'reviews', label: '💬 Mais comentados' },
+];
+
+export default function Explore() {
+  const insets = useSafeAreaInsets();
+  const toast = useToast();
+  const { locate } = useLocation();
+  const { places, isPending, isError, refetch } = usePlaces();
+  const [query, setQuery] = useState('');
+  const [area, setArea] = useState<AreaFilter>(null);
+  const [category, setCategory] = useState<CategoryFilter>('all');
+  const [age, setAge] = useState<AgeFilter>('all');
+  const [sort, setSort] = useState<SortMode>('relevance');
+  const [refreshing, setRefreshing] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [now, setNow] = useState(() => Date.now());
+
+  const list = useMemo(() => filterPlaces(places, { query, area, category, age, sort }), [places, query, area, category, age, sort]);
+  const freeCount = useMemo(() => places.filter((p) => p.type === 'free').length, [places]);
+  const filtering = query !== '' || area !== null || category !== 'all' || age !== 'all';
+
+  const clear = () => {
+    setQuery('');
+    setArea(null);
+    setCategory('all');
+    setAge('all');
+  };
+
+  const chooseSort = async (next: SortMode) => {
+    if (next === 'distance') {
+      const outcome = await locate();
+      if (outcome !== 'ok') {
+        toast(outcome === 'denied' ? '📍 Sem a localização, não dá para ordenar por distância.' : '📍 Não encontramos sua localização agora.');
+        return;
+      }
+    }
+    setSort(next);
+  };
+
+  const refresh = async () => {
+    setRefreshing(true);
+    const { isError: failed } = await refetch();
+    setNow(Date.now());
+    setRefreshing(false);
+    toast(failed ? '🧸 Sem conexão. Mostrando a última lista.' : '🎈 Lista atualizada!');
+  };
+
+  const renderItem = useCallback(({ item }: { item: PlaceWithDistance }) => <PlaceCard place={item} now={now} />, [now]);
+
+  return (
+    <>
+      <FlatList
+        data={list}
+        keyExtractor={(p) => p.id}
+        renderItem={renderItem}
+        initialNumToRender={4}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 14, paddingBottom: insets.bottom + TAB_BAR_SPACE }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} colors={[colors.purple, colors.pink]} progressViewOffset={insets.top} />}
+        ListHeaderComponent={
+          <View>
+            <Text style={styles.greeting} accessibilityRole="header">
+              Olá, família! ☀️
+            </Text>
+            <Text style={text.body}>Bora brincar hoje? Parques e pracinhas de POA:</Text>
+            <GradientButton
+              label="Verificar lugares novos"
+              compact
+              colors={gradients.verify}
+              icon={<Icon name="refresh" size={16} color={colors.white} />}
+              onPress={() => setChecking(true)}
+              style={{ alignSelf: 'flex-start', marginTop: 12 }}
+            />
+
+            <View style={styles.search}>
+              <Icon name="search" size={18} color="#64748B" />
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Buscar parque ou bairro..."
+                placeholderTextColor="#64748B"
+                accessibilityLabel="Buscar parque ou bairro"
+                returnKeyType="search"
+                style={styles.input}
+              />
+              {query !== '' && (
+                <Press onPress={() => setQuery('')} accessibilityLabel="Limpar busca" hitSlop={12} style={{ padding: 6 }}>
+                  <Icon name="close" size={16} color="#64748B" />
+                </Press>
+              )}
+            </View>
+
+            <ChipRow options={AREAS} selected={area} onSelect={setArea} palette={gradients.primary} />
+            <ChipRow options={CATEGORIES} selected={category} onSelect={setCategory} />
+            <ChipRow options={AGES} selected={age} onSelect={setAge} palette={gradients.age} />
+
+            <View style={styles.count}>
+              <Text style={text.section} accessibilityLiveRegion="polite">
+                {list.length} {list.length === 1 ? 'lugar' : 'lugares'} para brincar
+              </Text>
+              {freeCount > 0 && <Text style={styles.free}>{freeCount} {freeCount === 1 ? 'gratuito' : 'gratuitos'} 💚</Text>}
+            </View>
+            <ChipRow options={SORTS} selected={sort} onSelect={(v) => void chooseSort(v)} palette={gradients.primary} />
+            <View style={{ height: 14 }} />
+          </View>
+        }
+        ListEmptyComponent={
+          isPending ? (
+            <ActivityIndicator size="large" color={colors.purple} style={{ marginTop: 36 }} accessibilityLabel="Carregando lugares" />
+          ) : places.length > 0 && filtering ? (
+            <EmptyState emoji="🧸" title="Nada por aqui... ainda!" text="Tente outro bairro ou limpe os filtros para ver todos os lugares.">
+              <GradientButton label="Limpar filtros" compact onPress={clear} />
+            </EmptyState>
+          ) : isError ? (
+            <EmptyState emoji="🧸" title="Não deu para conectar" text="Confira sua internet e tente de novo.">
+              <GradientButton label="Tentar de novo" compact onPress={() => void refresh()} />
+            </EmptyState>
+          ) : (
+            <EmptyState emoji="🎈" title="Estamos preparando a lista" text="Os primeiros lugares de Porto Alegre chegam em breve." />
+          )
+        }
+      />
+      {checking && (
+        <NewPlacesSheet
+          onClose={() => {
+            setChecking(false);
+            setNow(Date.now());
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+interface ChipRowProps<T> {
+  options: readonly Option<T>[];
+  selected: T;
+  onSelect: (value: T) => void;
+  palette?: GradientColors;
+}
+
+function ChipRow<T>({ options, selected, onSelect, palette }: ChipRowProps<T>) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chips} contentContainerStyle={styles.chipsContent}>
+      {options.map((o) => (
+        <Chip key={o.label} label={o.label} selected={o.value === selected} onPress={() => onSelect(o.value)} palette={o.palette ?? palette} />
+      ))}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  greeting: { fontFamily: fonts.display, fontSize: 27, color: colors.ink },
+  search: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, marginTop: 16, marginBottom: 6, paddingHorizontal: 14,
+    backgroundColor: colors.white, borderRadius: radii.input, borderWidth: 1.5, borderColor: colors.line,
+  },
+  input: { flex: 1, paddingVertical: 10, fontFamily: fonts.body, fontSize: 15, color: colors.ink },
+  chips: { marginHorizontal: -18, flexGrow: 0 },
+  chipsContent: { gap: 8, paddingHorizontal: 18, paddingVertical: 4 },
+  count: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginTop: 14, marginBottom: 4 },
+  free: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: '#166534' },
+});

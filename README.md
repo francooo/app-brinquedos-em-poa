@@ -31,6 +31,18 @@ npm test
 
 Altere `apps/api/src/db/schema.ts`, gere a migração com `npm run db:generate -w @brinca/api`, revise o SQL e aplique com `npm run db:migrate -w @brinca/api`. O deploy não aplica migrações.
 
+## Curadoria e coleta
+
+A página `/curadoria` da API lista os lugares aguardando revisão. O acesso usa o valor de `CURATOR_TOKEN`. Nada aparece no aplicativo sem ser publicado ali.
+
+Toda segunda-feira a Vercel chama `/cron/discovery`, que procura lugares e os coloca na fila. A busca só funciona com `FIRECRAWL_API_KEY` configurada e lê no máximo 12 páginas por execução.
+
+Coordenadas vêm do OpenStreetMap (© colaboradores, licença ODbL).
+
+## Percurso no emulador
+
+O workflow **Percurso no emulador** abre o app com os lugares fictícios do kit, passa pelas telas e guarda as capturas em *Artifacts*.
+
 ## APK
 
 O workflow **APK Android** compila, assina e confere o APK. Baixe em *Actions → APK Android → execução → Artifacts*. Uma tag `v*` também cria um Release.

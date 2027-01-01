@@ -1,0 +1,60 @@
+appId: br.com.brincapoa.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Bem-vindo ao Brinca POA!'
+    timeout: 60000
+- takeScreenshot: 01-boas-vindas
+- tapOn: 'Próximo'
+- tapOn: 'Próximo'
+- tapOn: 'Começar a brincar.*'
+- extendedWaitUntil:
+    visible: '14 lugares para brincar'
+    timeout: 30000
+- takeScreenshot: 02-explorar
+- tapOn: '⭐ Pagos'
+- assertVisible: '4 lugares para brincar'
+- tapOn: '✨ Todos'
+- tapOn: 'Buscar parque ou bairro'
+- inputText: 'germania'
+- hideKeyboard
+- assertVisible: '1 lugar para brincar'
+- takeScreenshot: 03-busca
+- tapOn: 'Favoritar Parque Germânia'
+- tapOn: 'Parque Germânia.*'
+- extendedWaitUntil:
+    visible: 'Como chegar'
+    timeout: 10000
+- takeScreenshot: 04-detalhes
+- scrollUntilVisible:
+    element: 'Brinquedos adaptados.*'
+- takeScreenshot: 05-estrutura
+- tapOn: 'Voltar'
+- tapOn: 'Mapa'
+- assertVisible: '14 lugares marcados.*'
+- tapOn: 'Orla do Guaíba, gratuito'
+- assertVisible: 'Ver detalhes'
+- takeScreenshot: 06-mapa
+- tapOn: 'Favoritos.*'
+- assertVisible: '1 lugar salvo.*'
+- takeScreenshot: 07-favoritos
+- tapOn: 'Explorar'
+- tapOn: 'Limpar busca'
+- tapOn: 'Verificar lugares novos'
+- extendedWaitUntil:
+    visible: 'Tudo atualizado!'
+    timeout: 15000
+- takeScreenshot: 08-novidades
+- tapOn: 'Ver a lista'
+# Sem rede: a lista e os favoritos continuam disponíveis.
+- stopApp
+- setAirplaneMode: enabled
+- launchApp
+- extendedWaitUntil:
+    visible: '14 lugares para brincar'
+    timeout: 30000
+- tapOn: 'Favoritos.*'
+- assertVisible: '1 lugar salvo.*'
+- takeScreenshot: 09-sem-internet
+- setAirplaneMode: disabled

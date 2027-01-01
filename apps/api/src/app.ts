@@ -1,11 +1,28 @@
 import type { HealthResponse, Place } from '@brinca/shared';
 import { avg, count, desc, eq, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
+import { requireBearer } from './curation/auth';
+import { curationPage } from './curation/page';
+import { createCurationRoutes } from './curation/routes';
 import type { Db } from './db/client';
 import { places, reviews } from './db/schema';
+import type { DiscoveryResult } from './discovery/run';
 
-export function createApp(db: Db) {
+export interface AppOptions {
+  curatorToken?: string;
+  cronSecret?: string;
+  discover?: () => Promise<DiscoveryResult>;
+}
+
+export function createApp(db: Db, { curatorToken, cronSecret, discover }: AppOptions = {}) {
   const app = new Hono();
+
+  app.get('/curadoria', curationPage);
+  app.route('/curation', createCurationRoutes(db, { token: curatorToken, discover }));
+  app.get('/cron/discovery', requireBearer(cronSecret), async (c) => {
+    if (!discover) return c.json({ error: 'not_configured' }, 503);
+    return c.json(await discover());
+  });
 
   app.get('/health', async (c) => {
     c.header('Cache-Control', 'no-store');

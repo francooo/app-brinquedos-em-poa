@@ -20,6 +20,10 @@ export const gradients = {
   free: ['#22C55E', '#8AC926'],
   paid: ['#FFB703', '#FF8500'],
   primary: ['#00BBF9', '#9B5DE5'],
+  cta: ['#9B5DE5', '#F15BB5', '#FF5A76'],
+  chip: ['#9B5DE5', '#F15BB5'],
+  age: ['#F15BB5', '#FF5A76'],
+  tab: ['#00BBF9', '#9B5DE5', '#F15BB5'],
   verify: ['#F15BB5', '#9B5DE5', '#00BBF9'],
 } as const;
 
@@ -30,4 +34,10 @@ export const fonts = {
   displayMedium: 'Fredoka_600SemiBold',
   body: 'PlusJakartaSans_500Medium',
   bodyBold: 'PlusJakartaSans_800ExtraBold',
+} as const;
+
+export const shadows = {
+  card: { boxShadow: '0px 12px 30px -10px rgba(155, 93, 229, 0.22), 0px 6px 16px -6px rgba(241, 91, 181, 0.16)' },
+  float: { boxShadow: '0px 20px 42px -12px rgba(155, 93, 229, 0.35), 0px 8px 18px -6px rgba(255, 91, 118, 0.25)' },
+  button: { borderRadius: radii.full, boxShadow: '0px 8px 18px -8px rgba(155, 93, 229, 0.6)' },
 } as const;
