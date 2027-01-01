@@ -1,101 +1,119 @@
 import { mapPosition, zoneFromCoordinates } from '@brinca/shared';
+import { and, eq, ne } from 'drizzle-orm';
 import type { Db } from '../db/client';
-import { places, placeSources } from '../db/schema';
-import { type Candidate, isSamePlace, lookFor, slugify } from './candidate';
-import type { SearchPages } from './firecrawl';
-import type { Geocode } from './geocode';
-
-const TOPICS = [
-  'parques e praças com playground infantil',
-  'espaço kids, parque indoor e brinquedoteca',
-  'pracinha revitalizada com brinquedos novos',
-  'passeios com crianças pequenas',
-];
-const AREAS = ['Zona Norte', 'Zona Sul', 'Zona Leste', 'Centro Histórico e Cidade Baixa'];
-const WEEK_MS = 7 * 86_400_000;
-
-/** Uma busca por zona, trocando o tema a cada semana para variar as fontes. */
-export function queriesFor(now: Date): string[] {
-  const week = Math.floor(now.getTime() / WEEK_MS);
-  return AREAS.map((area, i) => `${TOPICS[(week + i) % TOPICS.length]} ${area} Porto Alegre`);
-}
+import { auditLog, places, placeSources } from '../db/schema';
+import type { SearchMaps } from './maps';
+import type { CityMapData, FindStreet } from './osm';
+import { type FoundPlace, isSamePlace, lookFor, slugify } from './place';
 
 export interface DiscoveryResult {
   created: number;
   matched: number;
-  failedQueries: number;
+  closed: number;
+  failedSources: string[];
 }
 
 interface Deps {
-  search: SearchPages;
-  geocode: Geocode;
+  cityMap: () => Promise<CityMapData>;
+  /** Ausente enquanto não houver chave do Firecrawl: os lugares gratuitos continuam sendo coletados. */
+  maps?: SearchMaps;
+  findStreet: FindStreet;
   now?: Date;
-  /** Para antes do limite de tempo da função, preservando o que já foi salvo. */
+  /** Para antes do limite de tempo da função; o que faltar entra na próxima coleta. */
   budgetMs?: number;
 }
 
-export async function runDiscovery(db: Db, { search, geocode, now = new Date(), budgetMs = 240_000 }: Deps): Promise<DiscoveryResult> {
+const DAY_MS = 86_400_000;
+
+/** Busca lugares nas fontes externas e publica direto no app, sem aprovação manual. */
+export async function runDiscovery(db: Db, { cityMap, maps, findStreet, now = new Date(), budgetMs = 240_000 }: Deps): Promise<DiscoveryResult> {
   const deadline = Date.now() + budgetMs;
-  const settled = await Promise.allSettled(queriesFor(now).map(search));
-  const failures = settled.filter((r) => r.status === 'rejected');
-  for (const failure of failures) console.error('busca falhou:', failure.reason);
-  if (failures.length === settled.length) throw new Error('Todas as buscas falharam');
+  const [city, paid] = await Promise.allSettled([cityMap(), maps?.() ?? Promise.resolve([])]);
+  const result: DiscoveryResult = { created: 0, matched: 0, closed: 0, failedSources: [] };
+  for (const [name, source] of [['openstreetmap', city], ['firecrawl', paid]] as const) {
+    if (source.status === 'fulfilled') continue;
+    console.error(`fonte ${name} falhou:`, source.reason);
+    result.failedSources.push(name);
+  }
+  const map = city.status === 'fulfilled' ? city.value : null;
+  const found = [...(paid.status === 'fulfilled' ? paid.value : []), ...(map?.places ?? [])];
+  if (found.length === 0) throw new Error('Nenhuma fonte trouxe lugares');
 
-  const pages = settled.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
-  // Inclui rejeitados: o que a equipe recusou não volta para a fila.
-  const known = await db.select({ id: places.id, name: places.name, address: places.address }).from(places);
-  const result: DiscoveryResult = { created: 0, matched: 0, failedQueries: failures.length };
+  // Inclui rejeitados: o que a equipe tirou do app não volta sozinho.
+  const known = await db
+    .select({ id: places.id, name: places.name, lat: places.lat, lng: places.lng, status: places.status, origin: places.origin, hours: places.hours })
+    .from(places);
+  const sources = new Map((await db.select().from(placeSources)).map((s) => [s.url, s.placeId]));
+  const edited = new Set(
+    (await db.select({ id: auditLog.entityId }).from(auditLog).where(and(eq(auditLog.entity, 'place'), eq(auditLog.action, 'update')))).map((l) => l.id),
+  );
+  // A carga inicial não é novidade: sem isso, a lista inteira apareceria com o selo "novo".
+  const publishedAt = known.length === 0 ? new Date(now.getTime() - 30 * DAY_MS) : now;
 
-  for (const { url, candidates } of pages) {
-    for (const candidate of candidates) {
-      if (Date.now() > deadline) return result;
-      let existing = known.find((k) => isSamePlace(k, candidate));
-      if (existing) {
-        result.matched += 1;
-      } else {
-        const created = await insertCandidate(db, candidate, geocode);
-        if (!created) continue;
-        known.push(created);
-        existing = created;
-        result.created += 1;
-      }
-      await db.insert(placeSources).values({ placeId: existing.id, url, evidence: candidate.evidence }).onConflictDoNothing();
+  for (const place of found) {
+    if (Date.now() > deadline) break;
+    const existing = known.find((k) => k.id === sources.get(place.url)) ?? known.find((k) => isSamePlace(k, place));
+    if (!existing) {
+      if (place.closed) continue;
+      const created = await publish(place);
+      if (!created) continue;
+      known.push(created);
+      await link(created.id, place);
+      result.created += 1;
+      continue;
+    }
+    result.matched += 1;
+    await link(existing.id, place);
+    // O que a equipe corrigiu à mão prevalece sobre a coleta.
+    if (existing.origin !== 'discovery' || edited.has(existing.id)) continue;
+    if (place.closed && existing.status === 'published') {
+      await db.update(places).set({ status: 'rejected', updatedAt: now }).where(and(eq(places.id, existing.id), ne(places.status, 'rejected')));
+      await db.insert(auditLog).values({ action: 'auto_close', entity: 'place', entityId: existing.id, details: { url: place.url } });
+      result.closed += 1;
+    } else if (place.hours && place.hours !== existing.hours) {
+      await db.update(places).set({ hours: place.hours, updatedAt: now }).where(eq(places.id, existing.id));
     }
   }
   return result;
+
+  async function link(placeId: string, { url, evidence }: FoundPlace) {
+    await db.insert(placeSources).values({ placeId, url, evidence }).onConflictDoNothing();
+    sources.set(url, placeId);
+  }
+
+  async function publish(p: FoundPlace) {
+    const neighborhood = map?.neighborhoodAt(p) ?? p.neighborhood ?? '';
+    const address = p.address ?? [await findStreet(p), neighborhood].filter(Boolean).join(' - ');
+    const [created] = await db
+      .insert(places)
+      .values({
+        slug: slugify(`${p.name} ${neighborhood}`),
+        name: p.name,
+        ...lookFor(p.name, p.outdoor),
+        type: p.type,
+        zone: zoneFromCoordinates(p),
+        neighborhood,
+        address: address || 'Porto Alegre',
+        lat: p.lat,
+        lng: p.lng,
+        ...mapPosition(p),
+        hours: p.hours,
+        description: describe(p, neighborhood),
+        outdoor: p.outdoor,
+        features: p.features,
+        status: 'published',
+        publishedAt,
+        origin: 'discovery',
+      })
+      .onConflictDoNothing({ target: places.slug })
+      .returning({ id: places.id, name: places.name, lat: places.lat, lng: places.lng, status: places.status, origin: places.origin, hours: places.hours });
+    return created ?? null;
+  }
 }
 
-async function insertCandidate(db: Db, c: Candidate, geocode: Geocode) {
-  const point = await geocode(c);
-  const swapped = c.ageMin !== null && c.ageMax !== null && c.ageMin > c.ageMax;
-  const [created] = await db
-    .insert(places)
-    .values({
-      slug: slugify(c.neighborhood ? `${c.name} ${c.neighborhood}` : c.name),
-      name: c.name,
-      ...lookFor(c.name, c.outdoor),
-      type: c.type,
-      priceLabel: c.type === 'paid' ? c.priceLabel : null,
-      ageMin: swapped ? c.ageMax : c.ageMin,
-      ageMax: swapped ? c.ageMin : c.ageMax,
-      zone: point ? zoneFromCoordinates(point) : 'centro',
-      neighborhood: c.neighborhood ?? '',
-      address: c.address ?? '',
-      ...(point && { ...point, ...mapPosition(point) }),
-      hours: c.hours,
-      description: c.summary ?? '',
-      outdoor: c.outdoor,
-      features: {
-        bathroom: c.bathroom,
-        fenced: c.fenced,
-        shade: c.shade,
-        accessible: c.accessible,
-        parking: c.parking,
-        covered: c.covered,
-      },
-      origin: 'discovery',
-    })
-    .onConflictDoNothing({ target: places.slug })
-    .returning({ id: places.id, name: places.name, address: places.address });
-  return created ?? null;
+/** Só afirma o que a fonte comprova. */
+function describe({ type, name }: FoundPlace, neighborhood: string): string {
+  const where = neighborhood ? ` no bairro ${neighborhood}` : ' em Porto Alegre';
+  if (type === 'paid') return `Espaço de diversão para crianças${where}. Consulte valores e idades com o local antes de ir.`;
+  return `${/^parque /i.test(name) ? 'Parque' : /^praça /i.test(name) ? 'Praça' : 'Área pública'} com parquinho ao ar livre${where}. Entrada gratuita.`;
 }

@@ -166,7 +166,7 @@ for (const b of document.querySelectorAll('[data-status]')) b.onclick = () => { 
 $('new').onclick = () => $('list').prepend(card({ features: {} }));
 $('discover').onclick = async (e) => {
   const button = e.target; button.disabled = true; say('Buscando lugares. Isso pode levar alguns minutos...');
-  try { const r = await call('POST', '/discovery'); status = 'pending'; await load(); say(r.created + ' lugares novos na fila; ' + r.matched + ' já eram conhecidos.'); }
+  try { const r = await call('POST', '/discovery'); status = 'published'; await load(); say(r.created + ' lugares novos publicados; ' + r.matched + ' já estavam no app.'); }
   catch (err) { say(err.message, true); } finally { button.disabled = false; }
 };
 if (token) run(load);

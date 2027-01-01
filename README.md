@@ -33,11 +33,18 @@ Altere `apps/api/src/db/schema.ts`, gere a migração com `npm run db:generate -
 
 ## Curadoria e coleta
 
-A página `/curadoria` da API lista os lugares aguardando revisão. O acesso usa o valor de `CURATOR_TOKEN`. Nada aparece no aplicativo sem ser publicado ali.
+Toda segunda-feira a Vercel chama `/cron/discovery`, que busca os lugares e os **publica direto no aplicativo**, sem aprovação manual:
 
-Toda segunda-feira a Vercel chama `/cron/discovery`, que procura lugares e os coloca na fila. A busca só funciona com `FIRECRAWL_API_KEY` configurada e lê no máximo 12 páginas por execução.
+| Fonte | O que traz | Chave |
+|---|---|---|
+| OpenStreetMap | Parques e praças públicas com parquinho mapeado | Não precisa |
+| Firecrawl (provedor `firecrawl-maps`) | Espaços pagos, com endereço e horário; 60 créditos por execução | `FIRECRAWL_API_KEY` |
 
-Coordenadas vêm do OpenStreetMap (© colaboradores, licença ODbL).
+Buffets, lojas, escolas, lugares fechados e cadastros com menos de 5 avaliações são descartados. Preço e idade ficam como "não informado" quando a fonte não traz.
+
+A página `/curadoria` é opcional e serve para corrigir ou retirar um lugar. O acesso usa o valor de `CURATOR_TOKEN`. A coleta não desfaz o que foi corrigido ou retirado ali.
+
+Os dados do OpenStreetMap são © dos colaboradores (licença ODbL), e o crédito precisa continuar visível no app.
 
 ## Percurso no emulador
 

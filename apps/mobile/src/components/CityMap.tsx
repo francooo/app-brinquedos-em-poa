@@ -22,8 +22,11 @@ const LABELS = [
 
 export function CityMap({ places, selectedId, onSelect, height }: Props) {
   const pinned = places.flatMap((p) => (p.mapX === null || p.mapY === null ? [] : [{ place: p, x: p.mapX, y: p.mapY }]));
-  // O selecionado é desenhado por último, para ficar por cima dos vizinhos.
-  pinned.sort((a, b) => Number(a.place.id === selectedId) - Number(b.place.id === selectedId));
+  // Com muitos lugares, os gratuitos viram pontos: pins inteiros cobririam o mapa.
+  const crowded = pinned.length > CROWDED;
+  // Pagos, mais raros, e o selecionado ficam por cima dos vizinhos.
+  const layer = ({ id, type }: Place) => (id === selectedId ? 2 : type === 'paid' ? 1 : 0);
+  pinned.sort((a, b) => layer(a.place) - layer(b.place));
 
   return (
     <LinearGradient colors={['#D9F99D', '#BBF7D0', '#A5F3FC']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.map, shadows.card, { height }]}>
@@ -37,7 +40,7 @@ export function CityMap({ places, selectedId, onSelect, height }: Props) {
         LAGO GUAÍBA
       </Text>
       {pinned.map(({ place, x, y }) => (
-        <Pin key={place.id} place={place} x={x} y={y} selected={place.id === selectedId} onPress={() => onSelect(place.id)} />
+        <Pin key={place.id} place={place} x={x} y={y} selected={place.id === selectedId} dot={crowded && place.type === 'free' && place.id !== selectedId} onPress={() => onSelect(place.id)} />
       ))}
     </LinearGradient>
   );
@@ -75,7 +78,16 @@ function Scenery() {
   );
 }
 
-function Pin({ place, x, y, selected, onPress }: { place: Place; x: number; y: number; selected: boolean; onPress: () => void }) {
+interface PinProps {
+  place: Place;
+  x: number;
+  y: number;
+  selected: boolean;
+  dot: boolean;
+  onPress: () => void;
+}
+
+function Pin({ place, x, y, selected, dot, onPress }: PinProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -83,14 +95,16 @@ function Pin({ place, x, y, selected, onPress }: { place: Place; x: number; y: n
       accessibilityState={{ selected }}
       onPress={onPress}
       hitSlop={4}
-      style={[styles.pinArea, { left: `${x}%`, top: `${y}%` }]}
+      style={[dot ? styles.dot : styles.pinArea, { left: `${x}%`, top: `${y}%` }]}
     >
       {selected && <Pulse />}
-      <View style={[styles.pin, { backgroundColor: place.type === 'free' ? colors.parkgreen : colors.sunyellow }, selected && { transform: [{ rotate: '-45deg' }, { scale: 1.18 }] }]}>
-        <Text style={styles.pinEmoji} allowFontScaling={false}>
-          {place.emoji}
-        </Text>
-      </View>
+      {!dot && (
+        <View style={[styles.pin, { backgroundColor: place.type === 'free' ? colors.parkgreen : colors.sunyellow }, selected && { transform: [{ rotate: '-45deg' }, { scale: 1.18 }] }]}>
+          <Text style={styles.pinEmoji} allowFontScaling={false}>
+            {place.emoji}
+          </Text>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -106,6 +120,8 @@ function Pulse() {
 }
 
 const PIN = 42;
+const DOT = 18;
+const CROWDED = 40;
 const styles = StyleSheet.create({
   map: { overflow: 'hidden', borderRadius: radii.card, borderWidth: 1.5, borderColor: '#D9EAD3' },
   label: { position: 'absolute', fontFamily: fonts.bodyBold, fontSize: 10.5, letterSpacing: 0.6, textTransform: 'uppercase', color: '#3F5E38' },
@@ -114,6 +130,10 @@ const styles = StyleSheet.create({
     letterSpacing: 2, color: '#075985', transform: [{ rotate: '-90deg' }],
   },
   pinArea: { position: 'absolute', width: PIN, height: PIN, marginLeft: -PIN / 2, marginTop: -PIN / 2 },
+  dot: {
+    position: 'absolute', width: DOT, height: DOT, marginLeft: -DOT / 2, marginTop: -DOT / 2, borderRadius: DOT / 2, borderWidth: 2,
+    borderColor: colors.white, backgroundColor: colors.parkgreen,
+  },
   pin: {
     flex: 1, alignItems: 'center', justifyContent: 'center', borderRadius: PIN / 2, borderBottomLeftRadius: 6, borderWidth: 2.5,
     borderColor: colors.white, transform: [{ rotate: '-45deg' }], boxShadow: '0px 6px 12px -4px rgba(15, 23, 42, 0.5)',
