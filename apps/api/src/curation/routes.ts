@@ -4,7 +4,7 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import type { Db } from '../db/client';
 import { auditLog, places, placeSources } from '../db/schema';
-import { lookFor, slugify } from '../discovery/candidate';
+import { lookFor, slugify } from '../discovery/place';
 import type { DiscoveryResult } from '../discovery/run';
 import { requireBearer } from './auth';
 
@@ -52,7 +52,7 @@ export function createCurationRoutes(db: Db, { token, discover }: CurationOption
 
   app.get('/places', async (c) => {
     const status = statusSchema.parse(c.req.query('status'));
-    const rows = await db.select().from(places).where(eq(places.status, status)).orderBy(asc(places.createdAt)).limit(200);
+    const rows = await db.select().from(places).where(eq(places.status, status)).orderBy(asc(places.createdAt)).limit(500);
     const sources = rows.length
       ? await db.select().from(placeSources).where(inArray(placeSources.placeId, rows.map((r) => r.id)))
       : [];

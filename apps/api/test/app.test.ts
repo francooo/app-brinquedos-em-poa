@@ -6,7 +6,7 @@ import { createApp } from '../src/app';
 import { createDb } from '../src/db/client';
 import { auditLog, places, placeSources, reviews, users } from '../src/db/schema';
 import { runDiscovery } from '../src/discovery/run';
-import { candidateSchema } from '../src/discovery/candidate';
+import { type FoundPlace, UNKNOWN_FEATURES } from '../src/discovery/place';
 
 const url = process.env.TEST_DATABASE_URL ?? 'postgresql://postgres:postgres@localhost:55432/brinca_test';
 // Os testes apagam dados: só aceitam um banco local.
@@ -149,31 +149,60 @@ describe('curadoria', () => {
 });
 
 describe('coleta automática', () => {
-  const candidate = candidateSchema.parse({ name: 'Parque Novo', type: 'free', address: 'Rua Nova, 10', summary: 'Resumo.' });
-  const search = async (query: string) => [{ url: `https://fonte.test/${encodeURIComponent(query)}`, candidates: [candidate] }];
-  const geocode = async () => ({ lat: -30.03, lng: -51.23 });
+  const free: FoundPlace = {
+    name: 'Parque Novo', type: 'free', lat: -30.03, lng: -51.23, address: null, neighborhood: null, hours: null, outdoor: true,
+    features: UNKNOWN_FEATURES, closed: false, url: 'https://osm.test/1', evidence: 'x',
+  };
+  const paid: FoundPlace = { ...free, name: 'Salto Park', type: 'paid', lat: -30.08, address: 'Av. X, 100', hours: 'Seg 10h–22h', url: 'https://maps.test/1' };
+  const deps = (over: Partial<FoundPlace> = {}) => ({
+    cityMap: async () => ({ places: [free], neighborhoodAt: () => 'Cristal' }),
+    maps: async () => [{ ...paid, ...over }],
+    findStreet: async () => 'Rua Nova',
+  });
+  const published = async () => placesResponseSchema.parse(await (await app.request('/places')).json()).places;
 
-  it('coloca na fila sem publicar, não duplica e guarda as fontes', async () => {
-    expect(await runDiscovery(db, { search, geocode })).toEqual({ created: 1, matched: 3, failedQueries: 0 });
-    expect((await runDiscovery(db, { search, geocode })).created).toBe(0);
-    const rows = await db.select().from(places);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ status: 'pending', zone: 'centro' });
-    expect(await db.select().from(placeSources)).toHaveLength(4);
+  it('publica direto no app, sem aprovação, e não duplica', async () => {
+    expect(await runDiscovery(db, deps())).toEqual({ created: 2, matched: 0, closed: 0, failedSources: [] });
+    expect(await runDiscovery(db, deps())).toMatchObject({ created: 0, matched: 2 });
+    const list = await published();
+    expect(list.map((p) => [p.name, p.type, p.address])).toEqual([
+      ['Parque Novo', 'free', 'Rua Nova - Cristal'],
+      ['Salto Park', 'paid', 'Av. X, 100'],
+    ]);
+    expect(list.every((p) => p.neighborhood === 'Cristal' && p.mapX !== null && p.description !== '')).toBe(true);
+    expect(await db.select().from(placeSources)).toHaveLength(2);
   });
 
-  it('não traz de volta o que a equipe rejeitou', async () => {
-    await runDiscovery(db, { search, geocode });
-    await db.update(places).set({ status: 'rejected' });
-    await runDiscovery(db, { search, geocode });
-    expect((await db.select().from(places)).map((p) => p.status)).toEqual(['rejected']);
+  it('só trata como novidade o que chega depois da primeira carga', async () => {
+    const now = new Date();
+    await runDiscovery(db, { ...deps(), maps: undefined, now });
+    await runDiscovery(db, { ...deps(), now });
+    const dates = Object.fromEntries((await published()).map((p) => [p.name, p.publishedAt]));
+    expect(dates['Salto Park']).toBe(now.toISOString());
+    expect(dates['Parque Novo']! < now.toISOString()).toBe(true);
   });
 
-  it('segue com as demais quando uma busca falha, e avisa se todas falharem', async () => {
+  it('atualiza o horário, mas respeita o que a equipe corrigiu', async () => {
+    await runDiscovery(db, deps());
+    await runDiscovery(db, deps({ hours: 'Seg 9h–20h' }));
+    const salto = (await published()).find((p) => p.type === 'paid')!;
+    expect(salto.hours).toBe('Seg 9h–20h');
+    await db.insert(auditLog).values({ action: 'update', entity: 'place', entityId: salto.id });
+    await runDiscovery(db, deps({ hours: 'Seg 1h–2h' }));
+    expect((await published()).find((p) => p.type === 'paid')!.hours).toBe('Seg 9h–20h');
+  });
+
+  it('tira do app o que fechou e não traz de volta o que foi retirado', async () => {
+    await runDiscovery(db, deps());
+    expect(await runDiscovery(db, deps({ closed: true }))).toMatchObject({ closed: 1 });
+    await runDiscovery(db, deps());
+    expect((await published()).map((p) => p.name)).toEqual(['Parque Novo']);
+  });
+
+  it('segue com a fonte que funcionou, e avisa se nenhuma trouxer nada', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
-    let n = 0;
-    const flaky = (q: string) => (n++ === 0 ? Promise.reject(new Error('x')) : search(q));
-    expect(await runDiscovery(db, { search: flaky, geocode })).toMatchObject({ created: 1, failedQueries: 1 });
-    await expect(runDiscovery(db, { search: () => Promise.reject(new Error('x')), geocode })).rejects.toThrow('Todas');
+    const broken = () => Promise.reject(new Error('x'));
+    expect(await runDiscovery(db, { ...deps(), maps: broken })).toMatchObject({ created: 1, failedSources: ['firecrawl'] });
+    await expect(runDiscovery(db, { ...deps(), maps: broken, cityMap: broken })).rejects.toThrow('Nenhuma');
   });
 });

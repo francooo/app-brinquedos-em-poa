@@ -1,6 +1,6 @@
 import { formatAge, formatPrice, formatRating } from '@brinca/shared';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CityMap } from '../../src/components/CityMap';
 import { Cover } from '../../src/components/Cover';
@@ -54,6 +54,9 @@ export default function MapScreen() {
           </View>
         )}
       </View>
+      <Text style={styles.credit} accessibilityRole="link" onPress={() => void Linking.openURL('https://www.openstreetmap.org/copyright')}>
+        Dados de parques e praças: © colaboradores do OpenStreetMap
+      </Text>
     </ScrollView>
   );
 }
@@ -77,6 +80,7 @@ const styles = StyleSheet.create({
     position: 'absolute', left: 12, right: 12, bottom: 12, flexDirection: 'row', alignItems: 'center', gap: 10, padding: 11,
     borderRadius: 22, backgroundColor: colors.white,
   },
+  credit: { marginTop: 10, paddingVertical: 8, textAlign: 'center', fontFamily: fonts.body, fontSize: 11.5, color: colors.muted },
   cover: { width: 54, borderRadius: radii.input },
   name: { fontFamily: fonts.displayMedium, fontSize: 14.5, color: colors.ink },
   meta: { fontFamily: fonts.body, fontSize: 11.5, lineHeight: 16, color: colors.muted },
