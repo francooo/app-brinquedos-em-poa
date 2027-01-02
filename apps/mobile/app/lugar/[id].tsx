@@ -1,4 +1,4 @@
-import { type FeatureKey, formatAge, formatPrice, formatRating, isNewPlace } from '@brinca/shared';
+import { type FeatureKey, formatAge, formatPrice, formatRating, isNewPlace, matchesAge } from '@brinca/shared';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Linking, Share, StyleSheet, Text, View } from 'react-native';
@@ -9,8 +9,10 @@ import { FavoriteButton } from '../../src/components/FavoriteButton';
 import { Icon } from '../../src/components/Icon';
 import { placeArea } from '../../src/components/PlaceCard';
 import { NewBadge, PriceBadge } from '../../src/components/PriceBadge';
+import { Reviews, useReport } from '../../src/components/Reviews';
 import { useToast } from '../../src/components/Toast';
 import { EmptyState, GradientButton, Press, Tag, type as text } from '../../src/components/ui';
+import { useAccount } from '../../src/hooks/useAccount';
 import { usePlaces } from '../../src/hooks/usePlaces';
 import { directionsUrl, shareMessage } from '../../src/lib/links';
 import { colors, fonts, radii } from '../../src/theme/tokens';
@@ -31,6 +33,8 @@ export default function PlaceDetails() {
   const insets = useSafeAreaInsets();
   const toast = useToast();
   const { places, isPending } = usePlaces();
+  const report = useReport();
+  const { data: account } = useAccount();
   const [now] = useState(() => Date.now());
   const place = places.find((p) => p.id === id);
   const scroller = useAnimatedRef<Animated.ScrollView>();
@@ -53,6 +57,7 @@ export default function PlaceDetails() {
   }
 
   const age = formatAge(place);
+  const suitsKids = account?.profile.ageRanges.some((range) => matchesAge(place, range)) ?? false;
   const info = [
     ['📍 Endereço', place.address],
     ['🏙️ Bairro', placeArea(place)],
@@ -82,6 +87,7 @@ export default function PlaceDetails() {
           </Text>
           <View style={styles.tags}>
             {age && <Tag label={`👶 ${age}`} tone="age" />}
+            {suitsKids && <Tag label="🏡 Combina com suas crianças" tone="good" />}
             {place.outdoor !== null && <Tag label={place.outdoor ? '🌳 Ar livre' : '🏠 Ambiente interno'} />}
           </View>
           <Text style={styles.description}>{place.description}</Text>
@@ -104,6 +110,12 @@ export default function PlaceDetails() {
           <Text style={[text.body, { marginTop: 14, fontSize: 12.5 }]}>
             Horários e valores podem mudar. Vale confirmar com o lugar antes de sair.
           </Text>
+          {place.community && (
+            <Press onPress={() => report('place', place.id)} style={styles.report}>
+              <Text style={styles.reportText}>Lugar sugerido por uma família. Algo errado? Denunciar</Text>
+            </Press>
+          )}
+          <Reviews placeId={place.id} />
         </View>
       </Animated.ScrollView>
       <Animated.View pointerEvents="none" style={[styles.header, { height: insets.top + 64 }, headerStyle]} />
@@ -151,6 +163,8 @@ const styles = StyleSheet.create({
   feature: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, borderBottomWidth: 1, borderBottomColor: '#F5E9CC' },
   featureLabel: { flex: 1, fontFamily: fonts.body, fontSize: 14.5, color: colors.ink },
   featureAnswer: { fontFamily: fonts.body, fontSize: 12.5, color: colors.muted },
+  report: { minHeight: 44, justifyContent: 'center' },
+  reportText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: '#6D28D9' },
   header: { position: 'absolute', top: 0, left: 0, right: 0, backgroundColor: colors.cream, borderBottomWidth: 1, borderBottomColor: colors.line },
   round: {
     position: 'absolute', width: 44, height: 44, borderRadius: radii.full, alignItems: 'center', justifyContent: 'center',

@@ -28,3 +28,22 @@ it('a paleta do app é igual à do kit', () => {
     expect(colors[key as keyof typeof colors], name).toBe(value);
   }
 });
+
+describe('sessão no cliente', () => {
+  const auth = () => ({ token: () => 'abc', onExpired: vi.fn() });
+
+  it('envia o token só onde é preciso', async () => {
+    const fetcher = vi.fn<typeof fetch>(async () => Response.json({ places: [], reviews: [] }));
+    const api = createApi('https://api.test', fetcher, auth());
+    await api.places();
+    await api.reviews('1');
+    expect(fetcher.mock.calls.map(([, init]) => init?.headers)).toEqual([{}, { Authorization: 'Bearer abc' }]);
+  });
+
+  it('avisa quando a sessão vence e repassa a mensagem da API', async () => {
+    const session = auth();
+    const api = createApi('https://api.test', reply({ message: 'Entre de novo.' }, 401), session);
+    await expect(api.account()).rejects.toMatchObject({ status: 401, userMessage: 'Entre de novo.' });
+    expect(session.onExpired).toHaveBeenCalledOnce();
+  });
+});

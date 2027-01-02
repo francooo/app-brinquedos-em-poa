@@ -6,13 +6,10 @@ import { createApp } from '../src/app';
 import { createDb } from '../src/db/client';
 import { auditLog, places, placeSources, reviews, users } from '../src/db/schema';
 import { runDiscovery } from '../src/discovery/run';
+import { TEST_DATABASE_URL } from './database';
 import { type FoundPlace, UNKNOWN_FEATURES } from '../src/discovery/place';
 
-const url = process.env.TEST_DATABASE_URL ?? 'postgresql://postgres:postgres@localhost:55432/brinca_test';
-// Os testes apagam dados: só aceitam um banco local.
-if (!['localhost', '127.0.0.1'].includes(new URL(url).hostname)) throw new Error('TEST_DATABASE_URL precisa ser local');
-
-const { db, close } = createDb(url);
+const { db, close } = createDb(TEST_DATABASE_URL);
 const app = createApp(db);
 
 const base = {
@@ -67,7 +64,7 @@ describe('GET /places', () => {
       .returning();
     const people = await db
       .insert(users)
-      .values([1, 2, 3].map((n) => ({ googleSub: `s${n}`, name: `P${n}`, email: `p${n}@example.com` })))
+      .values([1, 2, 3].map((n) => ({ googleSub: `s${n}`, name: `P${n}` })))
       .returning();
     await db.insert(reviews).values(people.map((u, i) => ({ placeId: place!.id, userId: u.id, stars: [5, 4, 4][i]! })));
     const { places: list } = placesResponseSchema.parse(await (await app.request('/places')).json());

@@ -11,7 +11,7 @@ import { colors, fonts, radii } from '../src/theme/tokens';
 const SLIDES = [
   { emoji: '🎡', title: 'Bem-vindo ao Brinca POA!', body: 'Parques, pracinhas gratuitas e espaços infantis pagos de Porto Alegre, bairro a bairro, num só lugar.' },
   { emoji: '🗺️', title: 'Encontre o lugar certo', body: 'Filtre por bairro, idade e preço. No mapa, verde é gratuito e amarelo é pago.' },
-  { emoji: '❤️', title: 'Guarde os preferidos', body: 'Toque no coração para salvar. Seus favoritos ficam no aparelho e abrem até sem internet.' },
+  { emoji: '❤️', title: 'Guarde os preferidos', body: 'Toque no coração para salvar. Seus favoritos abrem até sem internet e, com uma conta, vão para qualquer aparelho.' },
 ] as const;
 
 export default function Welcome() {
@@ -24,7 +24,7 @@ export default function Welcome() {
     onboarded.set(() => true);
     // As novidades passam a contar a partir da primeira visita.
     lastChecked.set((current) => current ?? Date.now());
-    router.replace('/');
+    router.dismissTo('/');
   };
 
   return (
