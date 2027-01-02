@@ -1,4 +1,5 @@
-import { formatAge, formatPrice, formatRating } from '@brinca/shared';
+import { filterPlaces, formatAge, formatPrice, formatRating, isInPortoAlegre, mapPosition } from '@brinca/shared';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,17 +8,21 @@ import { Cover } from '../../src/components/Cover';
 import { openPlace } from '../../src/components/PlaceCard';
 import { TAB_BAR_SPACE } from '../../src/components/TabBar';
 import { GradientButton, type as text } from '../../src/components/ui';
+import { useLocation } from '../../src/hooks/useLocation';
 import { usePlaces } from '../../src/hooks/usePlaces';
+import { rainMode, useStore } from '../../src/state/app';
 import { colors, fonts, gradients, radii, shadows } from '../../src/theme/tokens';
 
 export default function MapScreen() {
   const insets = useSafeAreaInsets();
   const { places } = usePlaces();
+  const { location } = useLocation();
+  const coveredOnly = useStore(rainMode);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const window = useWindowDimensions();
   // O mapa termina acima da barra inferior, para o cartão do lugar nunca ficar escondido.
-  const mapHeight = Math.max(360, Math.min(640, window.height - insets.top - insets.bottom - TAB_BAR_SPACE - 130));
-  const pinned = places.filter((p) => p.mapX !== null && p.mapY !== null);
+  const mapHeight = Math.max(360, Math.min(640, window.height - insets.top - insets.bottom - TAB_BAR_SPACE - 186));
+  const pinned = filterPlaces(places, { coveredOnly }).filter((p) => p.mapX !== null && p.mapY !== null);
   const selected = pinned.find((p) => p.id === selectedId);
 
   return (
@@ -32,11 +37,26 @@ export default function MapScreen() {
         </View>
       </View>
       <Text style={[text.body, { marginBottom: 12 }]}>
-        {pinned.length} {pinned.length === 1 ? 'lugar marcado' : 'lugares marcados'}. Toque num pin para ver. As posições são aproximadas.
+        {pinned.length} {pinned.length === 1 ? 'lugar marcado' : 'lugares marcados'}{coveredOnly ? ', só cobertos' : ''}. Toque num pin para ver. As posições são aproximadas.
       </Text>
 
+      <GradientButton
+        label={coveredOnly ? '☀️ Desligar modo chuva' : '🌦️ Modo dia de chuva'}
+        compact
+        colors={gradients.rain}
+        onPress={() => (coveredOnly ? rainMode.set(false) : router.push('/chuva'))}
+        style={{ alignSelf: 'flex-start', marginBottom: 12 }}
+      />
+
       <View>
-        <CityMap places={pinned} selectedId={selected?.id ?? null} onSelect={setSelectedId} height={mapHeight} />
+        <CityMap
+          places={pinned}
+          selectedId={selected?.id ?? null}
+          onSelect={setSelectedId}
+          height={mapHeight}
+          raining={coveredOnly}
+          from={location && isInPortoAlegre(location) ? mapPosition(location) : null}
+        />
         {selected && (
           <View style={[styles.mini, shadows.float]} accessibilityLiveRegion="polite">
             <Cover gradient={selected.gradient} emoji={selected.emoji} emojiSize={28} height={58} centered style={styles.cover} />

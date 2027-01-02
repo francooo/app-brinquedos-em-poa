@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '../api';
 import { lastChecked } from '../state/app';
 import { colors, fonts, gradients, radii } from '../theme/tokens';
+import { Confetti } from './Celebration';
 import { Icon } from './Icon';
 import { PlaceRow } from './PlaceRow';
 import { GradientButton, type as text } from './ui';
@@ -65,6 +66,7 @@ export function NewPlacesSheet({ onClose }: { onClose: () => void }) {
         )}
         {finished && <GradientButton label="Ver a lista" onPress={onClose} colors={gradients.verify} style={{ marginTop: 14 }} />}
       </View>
+      {finished && result.kind === 'done' && result.fresh.length > 0 && <Confetti />}
     </Modal>
   );
 }

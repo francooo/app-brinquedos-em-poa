@@ -4,6 +4,7 @@ import type { Db } from './db/client';
 import { createMapsSearch } from './discovery/maps';
 import { createAddressFinder, createStreetFinder, fetchCityMap } from './discovery/osm';
 import { runDiscovery } from './discovery/run';
+import { fetchForecast } from './weather';
 
 /** Os lugares gratuitos não exigem chave; os pagos só são buscados com a do Firecrawl. */
 export function optionsFromEnv(db: Db): AppOptions {
@@ -14,6 +15,7 @@ export function optionsFromEnv(db: Db): AppOptions {
     verifyGoogle: GOOGLE_WEB_CLIENT_ID ? createGoogleVerifier(GOOGLE_WEB_CLIENT_ID) : undefined,
     findAddress: createAddressFinder(),
     privacyContact: PRIVACY_CONTACT,
+    forecast: () => fetchForecast(),
     discover: () =>
       runDiscovery(db, {
         cityMap: fetchCityMap,

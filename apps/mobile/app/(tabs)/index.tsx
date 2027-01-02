@@ -1,18 +1,22 @@
-import { type AgeFilter, type AreaFilter, type CategoryFilter, filterPlaces, type PlaceWithDistance, type SortMode } from '@brinca/shared';
+import { type AgeFilter, type AreaFilter, type CategoryFilter, filterPlaces, isRainy, type PlaceWithDistance, type SortMode } from '@brinca/shared';
 import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { openSigned } from '../../src/account';
 import { Icon } from '../../src/components/Icon';
+import { LuckyDice } from '../../src/components/LuckyDice';
 import { NewPlacesSheet } from '../../src/components/NewPlacesSheet';
 import { PlaceCard } from '../../src/components/PlaceCard';
 import { TAB_BAR_SPACE } from '../../src/components/TabBar';
 import { useToast } from '../../src/components/Toast';
 import { Chip, EmptyState, GradientButton, type GradientColors, Press, type as text } from '../../src/components/ui';
+import { VoiceSearch } from '../../src/components/VoiceSearch';
 import { useAccount } from '../../src/hooks/useAccount';
 import { useLocation } from '../../src/hooks/useLocation';
 import { usePlaces } from '../../src/hooks/usePlaces';
+import { useWeather } from '../../src/hooks/useWeather';
+import { rainMode, useStore } from '../../src/state/app';
 import { colors, fonts, gradients, radii } from '../../src/theme/tokens';
 
 interface Option<T> {
@@ -64,21 +68,26 @@ export default function Explore() {
   const [sort, setSort] = useState<SortMode>('relevance');
   const [refreshing, setRefreshing] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [listening, setListening] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+
+  const coveredOnly = useStore(rainMode);
+  const { today } = useWeather();
 
   const { data: account } = useAccount();
   const home = account?.profile.homeNeighborhood ?? null;
   const areas = useMemo(() => withHome(home), [home]);
 
-  const list = useMemo(() => filterPlaces(places, { query, area, category, age, sort }), [places, query, area, category, age, sort]);
+  const list = useMemo(() => filterPlaces(places, { query, area, category, age, sort, coveredOnly }), [places, query, area, category, age, sort, coveredOnly]);
   const freeCount = useMemo(() => places.filter((p) => p.type === 'free').length, [places]);
-  const filtering = query !== '' || area !== null || category !== 'all' || age !== 'all';
+  const filtering = query !== '' || area !== null || category !== 'all' || age !== 'all' || coveredOnly;
 
   const clear = () => {
     setQuery('');
     setArea(null);
     setCategory('all');
     setAge('all');
+    rainMode.set(false);
   };
 
   const chooseSort = async (next: SortMode) => {
@@ -133,6 +142,12 @@ export default function Explore() {
               style={{ alignSelf: 'flex-start', marginTop: 12 }}
             />
 
+            {coveredOnly ? (
+              <RainBanner label="☔ Modo chuva: só lugares cobertos" action="Desligar" onPress={() => rainMode.set(false)} />
+            ) : (
+              today && isRainy(today) && query === '' && <RainBanner label="🌧️ Hoje pode chover em POA" action="Ver cobertos" onPress={() => router.push('/chuva')} />
+            )}
+
             <View style={styles.search}>
               <Icon name="search" size={18} color="#64748B" />
               <TextInput
@@ -144,9 +159,13 @@ export default function Explore() {
                 returnKeyType="search"
                 style={styles.input}
               />
-              {query !== '' && (
+              {query !== '' ? (
                 <Press onPress={() => setQuery('')} accessibilityLabel="Limpar busca" hitSlop={12} style={{ padding: 6 }}>
                   <Icon name="close" size={16} color="#64748B" />
+                </Press>
+              ) : (
+                <Press onPress={() => setListening(true)} accessibilityLabel="Buscar por voz" hitSlop={8} style={{ padding: 6 }}>
+                  <Icon name="mic" size={20} color="#6D28D9" />
                 </Press>
               )}
             </View>
@@ -162,6 +181,7 @@ export default function Explore() {
               {freeCount > 0 && <Text style={styles.free}>{freeCount} {freeCount === 1 ? 'gratuito' : 'gratuitos'} 💚</Text>}
             </View>
             <ChipRow options={SORTS} selected={sort} onSelect={(v) => void chooseSort(v)} palette={gradients.primary} />
+            {query === '' && places.length > 0 && <LuckyDice pool={list} />}
             <View style={{ height: 14 }} />
           </View>
         }
@@ -184,6 +204,15 @@ export default function Explore() {
       <Press onPress={() => openSigned('/sugerir')} accessibilityLabel="Sugerir um lugar" style={[styles.fab, { bottom: insets.bottom + TAB_BAR_SPACE }]}>
         <Icon name="plus" size={26} color={colors.white} />
       </Press>
+      {listening && (
+        <VoiceSearch
+          onText={setQuery}
+          onClose={(problem) => {
+            setListening(false);
+            if (problem) toast(problem);
+          }}
+        />
+      )}
       {checking && (
         <NewPlacesSheet
           onClose={() => {
@@ -193,6 +222,15 @@ export default function Explore() {
         />
       )}
     </>
+  );
+}
+
+function RainBanner({ label, action, onPress }: { label: string; action: string; onPress: () => void }) {
+  return (
+    <Press onPress={onPress} accessibilityLabel={`${label}. ${action}`} style={styles.rain}>
+      <Text style={styles.rainText}>{label}</Text>
+      <Text style={styles.rainAction}>{action}</Text>
+    </Press>
   );
 }
 
@@ -235,6 +273,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, marginTop: 16, marginBottom: 6, paddingHorizontal: 14,
     backgroundColor: colors.white, borderRadius: radii.input, borderWidth: 1.5, borderColor: colors.line,
   },
+  rain: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 46, marginTop: 14, paddingHorizontal: 14, borderRadius: radii.input,
+    borderWidth: 1.5, borderColor: '#7DD3FC', backgroundColor: '#F0F9FF',
+  },
+  rainText: { flex: 1, fontFamily: fonts.bodyBold, fontSize: 13, color: colors.ink },
+  rainAction: { fontFamily: fonts.bodyBold, fontSize: 13, color: '#0369A1' },
   input: { flex: 1, paddingVertical: 10, fontFamily: fonts.body, fontSize: 15, color: colors.ink },
   chips: { marginHorizontal: -18, flexGrow: 0 },
   chipsContent: { gap: 8, paddingHorizontal: 18, paddingVertical: 4 },

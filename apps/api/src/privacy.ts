@@ -24,6 +24,7 @@ export const privacyPage = (contact: string | undefined) => (c: Context) => {
 </ul>
 <h2>O que fica só no aparelho</h2>
 <p>Sua localização é usada no próprio aparelho, para ordenar os lugares por distância. Ela não é enviada para nós.</p>
+<p>A busca por voz só liga o microfone quando você toca nele. Quem transforma a fala em texto é o serviço de voz do seu celular, em geral o do Google, que pode processar o áudio nos servidores dele. Nós não recebemos nem guardamos o áudio.</p>
 <h2>O que outras pessoas veem</h2>
 <p>Nas avaliações aparecem seu primeiro nome, as estrelas, o comentário e a data. Lugares sugeridos aparecem sem o seu nome.</p>
 <h2>Com quem compartilhamos</h2>

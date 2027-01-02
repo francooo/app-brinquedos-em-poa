@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSyncExternalStore } from 'react';
 import { type PendingFavorites, parsePending } from './favorites-sync';
-import { createPersistedStore, type PersistedStore } from './persisted';
+import { createMemoryStore, createPersistedStore, type PersistedStore } from './persisted';
+import { parsePlan, type SavedPlan } from './plan';
 import { session } from './session';
 
 const strings = (raw: unknown): string[] => {
@@ -17,9 +18,14 @@ export const lastChecked = createPersistedStore<number | null>(AsyncStorage, 'br
 
 export const pendingFavorites = createPersistedStore<PendingFavorites>(AsyncStorage, 'brinca_favs_pendentes', {}, parsePending);
 
-export const loadState = () => Promise.all([favorites, onboarded, lastChecked, pendingFavorites, session].map((store) => store.load()));
+/** Roteiro que a família salvou. Vale só para o fim de semana em que foi feito. */
+export const savedPlan = createPersistedStore<SavedPlan | null>(AsyncStorage, 'brinca_roteiro', null, parsePlan);
+/** Filtra lista e mapa. Não é gravado: amanhã pode fazer sol. */
+export const rainMode = createMemoryStore(false);
 
-export function useStore<T>(store: PersistedStore<T>): T {
+export const loadState = () => Promise.all([favorites, onboarded, lastChecked, pendingFavorites, savedPlan, session].map((store) => store.load()));
+
+export function useStore<T>(store: Pick<PersistedStore<T>, 'get' | 'subscribe'>): T {
   return useSyncExternalStore(store.subscribe, store.get, store.get);
 }
 

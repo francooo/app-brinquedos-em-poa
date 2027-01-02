@@ -24,6 +24,7 @@ export const gradients = {
   chip: ['#9B5DE5', '#F15BB5'],
   age: ['#F15BB5', '#FF5A76'],
   tab: ['#00BBF9', '#9B5DE5', '#F15BB5'],
+  rain: ['#0284C7', '#6366F1'],
   verify: ['#F15BB5', '#9B5DE5', '#00BBF9'],
 } as const;
 

@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Text } from 'react-native';
 import { api, errorMessage } from '../src/api';
+import { useCelebrate } from '../src/components/Celebration';
 import { Field, goBack, Input, Picks, Screen } from '../src/components/Form';
 import { useToast } from '../src/components/Toast';
 import { GradientButton, type as text } from '../src/components/ui';
@@ -36,6 +37,7 @@ type Age = (typeof AGES)[number]['value'];
 
 export default function Suggest() {
   const toast = useToast();
+  const celebrate = useCelebrate();
   const queryClient = useQueryClient();
   const [name, setName] = useState('');
   const [address, setAddress] = useState('');
@@ -68,6 +70,7 @@ export default function Suggest() {
       await api.suggest(input.data);
       void queryClient.invalidateQueries({ queryKey: ['places'] });
       toast('🎉 Lugar publicado! Ele aparece na lista em instantes.');
+      celebrate();
       goBack();
     } catch (error) {
       toast(errorMessage(error));

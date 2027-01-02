@@ -1,8 +1,8 @@
 import type { Place } from '@brinca/shared';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { BounceIn, Easing, type SharedValue, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { colors, fonts, radii, shadows } from '../theme/tokens';
 
@@ -11,6 +11,9 @@ interface Props {
   selectedId: string | null;
   onSelect: (id: string) => void;
   height: number;
+  raining: boolean;
+  /** Onde a família está, em % do desenho; `null` sem localização. */
+  from: { mapX: number; mapY: number } | null;
 }
 
 const LABELS = [
@@ -20,7 +23,7 @@ const LABELS = [
   { text: 'Zona Sul', left: '52%', top: '72%' },
 ] as const;
 
-export function CityMap({ places, selectedId, onSelect, height }: Props) {
+export function CityMap({ places, selectedId, onSelect, height, raining, from }: Props) {
   const pinned = places.flatMap((p) => (p.mapX === null || p.mapY === null ? [] : [{ place: p, x: p.mapX, y: p.mapY }]));
   // Com muitos lugares, os gratuitos viram pontos: pins inteiros cobririam o mapa.
   const crowded = pinned.length > CROWDED;
@@ -28,9 +31,12 @@ export function CityMap({ places, selectedId, onSelect, height }: Props) {
   const layer = ({ id, type }: Place) => (id === selectedId ? 2 : type === 'paid' ? 1 : 0);
   pinned.sort((a, b) => layer(a.place) - layer(b.place));
 
+  const target = pinned.find(({ place }) => place.id === selectedId);
+
   return (
     <LinearGradient colors={['#D9F99D', '#BBF7D0', '#A5F3FC']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.map, shadows.card, { height }]}>
       <Scenery />
+      <Sky raining={raining} />
       {LABELS.map(({ text, left, top }) => (
         <Text key={text} style={[styles.label, { left, top }]} importantForAccessibility="no">
           {text}
@@ -39,9 +45,12 @@ export function CityMap({ places, selectedId, onSelect, height }: Props) {
       <Text style={styles.lake} importantForAccessibility="no" numberOfLines={1}>
         LAGO GUAÍBA
       </Text>
+      {from && target && <Route from={from} to={target} />}
+      {from && <View style={[styles.here, { left: `${from.mapX}%`, top: `${from.mapY}%` }]} accessible accessibilityLabel="Você está aqui" />}
       {pinned.map(({ place, x, y }) => (
         <Pin key={place.id} place={place} x={x} y={y} selected={place.id === selectedId} dot={crowded && place.type === 'free' && place.id !== selectedId} onPress={() => onSelect(place.id)} />
       ))}
+      {raining && <Rain height={height} />}
     </LinearGradient>
   );
 }
@@ -78,6 +87,77 @@ function Scenery() {
   );
 }
 
+function useLoop(duration: number, alternate = false): SharedValue<number> {
+  const reduced = useReducedMotion();
+  const progress = useSharedValue(0);
+  useEffect(() => {
+    if (!reduced) progress.value = withRepeat(withTiming(1, { duration, easing: alternate ? Easing.inOut(Easing.ease) : Easing.linear }), -1, alternate);
+  }, [alternate, duration, progress, reduced]);
+  return progress;
+}
+
+function Sky({ raining }: { raining: boolean }) {
+  const spin = useLoop(14_000);
+  const drift = useLoop(6_000, true);
+  const sun = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value * 360}deg` }] }));
+  const cloud = useAnimatedStyle(() => ({ transform: [{ translateX: -10 + drift.value * 24 }] }));
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} importantForAccessibility="no-hide-descendants">
+      {!raining && <Animated.Text allowFontScaling={false} style={[styles.sun, sun]}>☀️</Animated.Text>}
+      <Animated.Text allowFontScaling={false} style={[styles.cloud, { left: '38%', top: 10 }, cloud]}>{raining ? '🌧️' : '☁️'}</Animated.Text>
+      <Animated.Text allowFontScaling={false} style={[styles.cloud, { left: '8%', top: '24%', fontSize: 22 }, cloud]}>{raining ? '🌧️' : '☁️'}</Animated.Text>
+    </View>
+  );
+}
+
+const DROPS = Array.from({ length: 26 }, (_, i) => ({ left: (i * 37) % 100, delay: ((i * 61) % 100) / 100 }));
+
+function Rain({ height }: { height: number }) {
+  const fall = useLoop(800);
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} importantForAccessibility="no-hide-descendants">
+      {DROPS.map(({ left, delay }) => (
+        <Drop key={left} left={left} delay={delay} fall={fall} height={height} />
+      ))}
+    </View>
+  );
+}
+
+function Drop({ left, delay, fall, height }: { left: number; delay: number; fall: SharedValue<number>; height: number }) {
+  const motion = useAnimatedStyle(() => ({ transform: [{ translateY: ((fall.value + delay) % 1) * (height + 20) - 20 }] }));
+  return <Animated.View style={[styles.drop, { left: `${left}%` }, motion]} />;
+}
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+const DASH = 14;
+
+/** Caminho ilustrativo; a rota de verdade abre em "Como chegar". */
+function Route({ from, to }: { from: { mapX: number; mapY: number }; to: { x: number; y: number } }) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  const walk = useLoop(700);
+  const dashes = useAnimatedProps(() => ({ strokeDashoffset: -walk.value * DASH }));
+  const at = (x: number, y: number) => [(x / 100) * size.width, (y / 100) * size.height] as const;
+  const [x1, y1] = at(from.mapX, from.mapY);
+  const [x2, y2] = at(to.x, to.y);
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={({ nativeEvent: { layout } }) => setSize({ width: layout.width, height: layout.height })}>
+      {size.width > 0 && (
+        <Svg width={size.width} height={size.height}>
+          <AnimatedPath
+            animatedProps={dashes}
+            d={`M${x1} ${y1} Q${(x1 + x2) / 2 + (y2 - y1) / 5} ${(y1 + y2) / 2 - (x2 - x1) / 5} ${x2} ${y2}`}
+            stroke={colors.purple}
+            strokeWidth={4}
+            strokeLinecap="round"
+            strokeDasharray={[2, DASH - 2]}
+            fill="none"
+          />
+        </Svg>
+      )}
+    </View>
+  );
+}
+
 interface PinProps {
   place: Place;
   x: number;
@@ -99,11 +179,13 @@ function Pin({ place, x, y, selected, dot, onPress }: PinProps) {
     >
       {selected && <Pulse />}
       {!dot && (
-        <View style={[styles.pin, { backgroundColor: place.type === 'free' ? colors.parkgreen : colors.sunyellow }, selected && { transform: [{ rotate: '-45deg' }, { scale: 1.18 }] }]}>
-          <Text style={styles.pinEmoji} allowFontScaling={false}>
-            {place.emoji}
-          </Text>
-        </View>
+        <Animated.View entering={BounceIn.duration(500)} style={{ flex: 1 }}>
+          <View style={[styles.pin, { backgroundColor: place.type === 'free' ? colors.parkgreen : colors.sunyellow }, selected && { transform: [{ rotate: '-45deg' }, { scale: 1.18 }] }]}>
+            <Text style={styles.pinEmoji} allowFontScaling={false}>
+              {place.emoji}
+            </Text>
+          </View>
+        </Animated.View>
       )}
     </Pressable>
   );
@@ -128,6 +210,13 @@ const styles = StyleSheet.create({
   lake: {
     position: 'absolute', left: -38, top: '52%', width: 130, textAlign: 'center', fontFamily: fonts.bodyBold, fontSize: 11,
     letterSpacing: 2, color: '#075985', transform: [{ rotate: '-90deg' }],
+  },
+  sun: { position: 'absolute', right: 12, top: 10, fontSize: 32, lineHeight: 40 },
+  cloud: { position: 'absolute', fontSize: 28, lineHeight: 36 },
+  drop: { position: 'absolute', top: 0, width: 2.5, height: 15, borderRadius: 2, backgroundColor: 'rgba(2, 132, 199, 0.5)' },
+  here: {
+    position: 'absolute', width: 20, height: 20, marginLeft: -10, marginTop: -10, borderRadius: 10, borderWidth: 4, borderColor: colors.white,
+    backgroundColor: '#2563EB', boxShadow: '0px 2px 8px rgba(15, 23, 42, 0.5)',
   },
   pinArea: { position: 'absolute', width: PIN, height: PIN, marginLeft: -PIN / 2, marginTop: -PIN / 2 },
   dot: {

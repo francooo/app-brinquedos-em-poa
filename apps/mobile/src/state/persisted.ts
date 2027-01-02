@@ -11,6 +11,22 @@ export interface PersistedStore<T> {
   load(): Promise<void>;
 }
 
+export function createMemoryStore<T>(initial: T) {
+  let value = initial;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => value,
+    set(next: T) {
+      value = next;
+      listeners.forEach((listener) => listener());
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+  };
+}
+
 /** Valor em memória com cópia no aparelho. Dado gravado inválido volta ao inicial. */
 export function createPersistedStore<T>(
   storage: KeyValueStorage,

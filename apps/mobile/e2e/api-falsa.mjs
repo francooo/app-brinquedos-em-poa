@@ -16,7 +16,15 @@ let account;
 const reset = () => (account = { profile: { ageRanges: [], homeNeighborhood: null }, favorites: new Set(), reviews: new Map() });
 reset();
 
+// Hoje com chuva, para o aviso aparecer na tela inicial.
+const day = (offset) => {
+  const date = new Date(Date.now() + offset * 86_400_000);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+};
+const forecast = [[61, 82], [3, 20], [0, 0], [95, 90], [2, 10], [51, 55], [1, 5]];
+
 const routes = {
+  'GET /weather': () => ({ days: forecast.map(([code, rainChance], i) => ({ date: day(i), code, min: 19, max: 27 + (i % 3), rainChance })) }),
   'GET /health': () => ({ status: 'ok', database: true }),
   'GET /places': () => ({ places }),
   'POST /auth/google': () => ({ token: TOKEN, name: 'Ana Souza' }),

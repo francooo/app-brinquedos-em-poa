@@ -1,6 +1,6 @@
 import {
   accountSchema, favoritesResponseSchema, healthResponseSchema, loginResponseSchema, placesResponseSchema, type Profile, profileSchema,
-  type Report, type ReviewInput, reviewsResponseSchema, type Suggestion, suggestionResponseSchema,
+  type Report, type ReviewInput, reviewsResponseSchema, type Suggestion, suggestionResponseSchema, weatherResponseSchema,
 } from '@brinca/shared';
 
 const TIMEOUT_MS = 12_000;
@@ -50,6 +50,7 @@ export function createApi(baseUrl: string, fetcher: typeof fetch = fetch, auth?:
   return {
     health: () => json(request('GET', '/health'), healthResponseSchema),
     places: async () => (await json(request('GET', '/places'), placesResponseSchema)).places,
+    weather: async () => (await json(request('GET', '/weather'), weatherResponseSchema)).days,
     login: (idToken: string) => json(request('POST', '/auth/google', { body: { idToken } }), loginResponseSchema),
     logout: () => done(request('POST', '/auth/logout', { signed: true })),
     account: () => json(request('GET', '/me', { signed: true }), accountSchema),

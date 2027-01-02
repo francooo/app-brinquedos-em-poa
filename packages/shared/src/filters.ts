@@ -57,9 +57,19 @@ export function matchesArea(place: PlaceWithDistance, area: AreaFilter): boolean
   return normalize(place.neighborhood) === normalize(area.neighborhood);
 }
 
+const CONNECTORS = new Set(['a', 'o', 'e', 'da', 'de', 'do', 'das', 'dos', 'na', 'no', 'em']);
+
+/** Todas as palavras precisam aparecer, em qualquer ordem: "parque da redenção" encontra "Parque Farroupilha (Redenção)". */
 function matchesQuery(place: PlaceWithDistance, query: string): boolean {
-  const q = normalize(query);
-  return !q || normalize(`${place.name} ${place.neighborhood} ${place.description}`).includes(q);
+  const words = normalize(query).split(/\s+/);
+  const relevant = words.filter((w) => !CONNECTORS.has(w));
+  const text = normalize(`${place.name} ${place.neighborhood} ${place.description}`);
+  return (relevant.length ? relevant : words).every((w) => text.includes(w));
+}
+
+/** Tira do que foi falado o que não ajuda a busca: "Procurar Parque Germânia." vira "Parque Germânia". */
+export function spokenQuery(transcript: string): string {
+  return transcript.trim().replace(/[.,!?]+$/, '').replace(/^(buscar?|procurar?|encontrar|mostrar?)\s+(por\s+)?/i, '').trim();
 }
 
 /** Valores ausentes vão sempre para o fim. */

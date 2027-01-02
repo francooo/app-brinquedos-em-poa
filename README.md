@@ -57,6 +57,10 @@ Na tela de consentimento, a política de privacidade é `/privacidade`, na API. 
 
 Sugestões de lugares são publicadas na hora, depois de conferir o endereço no OpenStreetMap, com limite de 3 por dia. Avaliações e lugares sugeridos saem do ar com 3 denúncias de pessoas diferentes.
 
+## Previsão do tempo
+
+`/weather` consulta o [Open-Meteo](https://open-meteo.com) para o centro de Porto Alegre, sem chave e com cache de meia hora. O acesso gratuito é para uso não comercial, e o crédito precisa continuar visível no app.
+
 ## Percurso no emulador
 
 O workflow **Percurso no emulador** abre o app com os lugares fictícios do kit, passa pelas telas e guarda as capturas em *Artifacts*.

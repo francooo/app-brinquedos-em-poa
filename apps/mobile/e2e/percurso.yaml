@@ -39,8 +39,41 @@ appId: br.com.brincapoa.app
 - tapOn: 'Favoritos.*'
 - assertVisible: '1 lugar salvo.*'
 - takeScreenshot: 07-favoritos
+- tapOn: 'Coleção Dia de chuva.*'
+- assertVisible: 'Nada nesta coleção ainda'
+- tapOn: 'Coleção Todas.*'
+- tapOn: '🗓️ Roteiro do fim de semana'
+- assertVisible: 'Sábado, .*'
+- assertVisible: 'Parque Germânia.*'
+- tapOn: 'Trocar o lugar das 15h'
+- takeScreenshot: 17-roteiro
+- scrollUntilVisible:
+    element: 'Salvar roteiro.*'
+- tapOn: 'Salvar roteiro.*'
+- extendedWaitUntil:
+    visible: '✅ Roteiro salvo neste aparelho'
+    timeout: 5000
+- tapOn: 'Voltar'
+# Modo chuva: vale para o mapa e para a lista.
+- tapOn: 'Mapa'
+- tapOn: '🌦️ Modo dia de chuva'
+- extendedWaitUntil:
+    visible: 'Previsão em Porto Alegre'
+    timeout: 10000
+- takeScreenshot: 18-chuva
+- tapOn: '🌦️ Ligar modo chuva'
+- tapOn: 'Voltar'
+- assertVisible: '4 lugares marcados, só cobertos.*'
+- takeScreenshot: 19-mapa-com-chuva
+- tapOn: '☀️ Desligar modo chuva'
+- assertVisible: '14 lugares marcados.*'
 - tapOn: 'Explorar'
 - tapOn: 'Limpar busca'
+- tapOn: 'Jogar o dado'
+- extendedWaitUntil:
+    visible: 'O dado escolheu.*'
+    timeout: 5000
+- takeScreenshot: 20-dado
 - tapOn: 'Verificar lugares novos'
 - extendedWaitUntil:
     visible: 'Tudo atualizado!'
@@ -88,6 +121,7 @@ appId: br.com.brincapoa.app
     timeout: 15000
 - scrollUntilVisible:
     element: 'Pracinha do Percurso.*'
+    centerElement: true
 - tapOn: 'Pracinha do Percurso.*'
 - scrollUntilVisible:
     element: '⭐ Avaliar este lugar'
