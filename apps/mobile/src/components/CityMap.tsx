@@ -2,9 +2,10 @@ import type { Place } from '@brinca/shared';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { BounceIn, Easing, type SharedValue, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, type SharedValue, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, G, Path } from 'react-native-svg';
 import { colors, fonts, radii, shadows } from '../theme/tokens';
+import { Appear } from './Appear';
 
 interface Props {
   places: readonly Place[];
@@ -179,13 +180,13 @@ function Pin({ place, x, y, selected, dot, onPress }: PinProps) {
     >
       {selected && <Pulse />}
       {!dot && (
-        <Animated.View entering={BounceIn.duration(500)} style={{ flex: 1 }}>
+        <Appear motion="pop" style={{ flex: 1 }}>
           <View style={[styles.pin, { backgroundColor: place.type === 'free' ? colors.parkgreen : colors.sunyellow }, selected && { transform: [{ rotate: '-45deg' }, { scale: 1.18 }] }]}>
             <Text style={styles.pinEmoji} allowFontScaling={false}>
               {place.emoji}
             </Text>
           </View>
-        </Animated.View>
+        </Appear>
       )}
     </Pressable>
   );

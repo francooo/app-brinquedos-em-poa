@@ -1,8 +1,9 @@
 import type { PlaceWithDistance } from '@brinca/shared';
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming, ZoomIn } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { colors, fonts, gradients } from '../theme/tokens';
+import { Appear } from './Appear';
 import { useCelebrate } from './Celebration';
 import { PlaceRow } from './PlaceRow';
 import { useToast } from './Toast';
@@ -51,10 +52,10 @@ export function LuckyDice({ pool }: { pool: readonly PlaceWithDistance[] }) {
         <GradientButton label={rolling ? 'Sorteando...' : chosen ? 'Jogar de novo' : 'Jogar o dado'} compact disabled={rolling} colors={gradients.paid} onPress={roll} />
       </View>
       {chosen && (
-        <Animated.View entering={ZoomIn.duration(300)} style={{ marginTop: 10 }}>
+        <Appear motion="pop" style={{ marginTop: 10 }}>
           <Text style={styles.result}>O dado escolheu 🎉</Text>
           <PlaceRow place={chosen} style={{ marginBottom: 0 }} />
-        </Animated.View>
+        </Appear>
       )}
     </View>
   );
