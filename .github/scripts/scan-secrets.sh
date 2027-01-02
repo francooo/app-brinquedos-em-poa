@@ -3,7 +3,7 @@
 # Mostra só onde encontrou, nunca o valor.
 set -euo pipefail
 
-pattern='npg_[A-Za-z0-9]{8,}|postgres(ql)?://[^[:space:]"'"'"']+:[^[:space:]"'"'"']+@[^[:space:]"'"'"']*neon\.tech|fc-[a-f0-9]{32}|-----BEGIN [A-Z ]*PRIVATE KEY-----'
+pattern='npg_[A-Za-z0-9]{8,}|postgres(ql)?://[^[:space:]"'"'"']+:[^[:space:]"'"'"']+@[^[:space:]"'"'"']*neon\.tech|fc-[a-f0-9]{32}|GOCSPX-[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----'
 
 case "${1:-}" in
   repo)

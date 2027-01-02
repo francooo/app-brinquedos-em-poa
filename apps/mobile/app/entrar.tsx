@@ -37,8 +37,8 @@ export default function SignIn() {
 
   return (
     <Screen title="Entrar">
-      <Text style={styles.emoji}>🦊</Text>
-      <Text style={styles.title}>Sua conta no Brinca POA</Text>
+      <Text style={styles.emoji} importantForAccessibility="no">🦊</Text>
+      <Text style={styles.title} accessibilityRole="header">Sua conta no Brinca POA</Text>
       {BENEFITS.map((benefit) => (
         <Text key={benefit} style={styles.benefit}>
           {benefit}

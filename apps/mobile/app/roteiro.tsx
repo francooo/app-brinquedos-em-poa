@@ -6,12 +6,14 @@ import { ActivityIndicator, Share, StyleSheet, Text, View } from 'react-native';
 import { useCelebrate } from '../src/components/Celebration';
 import { LinkRow, Screen } from '../src/components/Form';
 import { PlaceRow } from '../src/components/PlaceRow';
+import { ReminderRow } from '../src/components/ReminderRow';
 import { useToast } from '../src/components/Toast';
 import { EmptyState, GradientButton, Press, type as text } from '../src/components/ui';
 import { useAccount } from '../src/hooks/useAccount';
 import { usePlaces } from '../src/hooks/usePlaces';
 import { useWeather } from '../src/hooks/useWeather';
 import { formatDay } from '../src/lib/dates';
+import { scheduleReminder } from '../src/reminder';
 import { favorites, savedPlan, useStore } from '../src/state/app';
 import { colors, fonts, radii } from '../src/theme/tokens';
 
@@ -74,6 +76,7 @@ function Plan({ places }: { places: PlaceWithDistance[] }) {
   const save = () => {
     savedPlan.set(() => ({ saturday: weekend.saturday, places: ids(plan) }));
     setChanges({});
+    scheduleReminder().catch((error: unknown) => console.warn('lembrete não agendado', error));
     toast('🗓️ Roteiro salvo! Bom fim de semana!');
     celebrate();
   };
@@ -103,7 +106,10 @@ function Plan({ places }: { places: PlaceWithDistance[] }) {
       </DayCard>
       <Text style={styles.note}>Os horários são sugestões. Confira se o lugar estará aberto.</Text>
       {isSaved && !pending ? (
-        <Text style={styles.saved}>✅ Roteiro salvo neste aparelho</Text>
+        <>
+          <Text style={styles.saved}>✅ Roteiro salvo neste aparelho</Text>
+          <ReminderRow />
+        </>
       ) : (
         <GradientButton label="Salvar roteiro 🎉" onPress={save} style={{ marginTop: 16 }} />
       )}

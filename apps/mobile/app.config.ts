@@ -24,6 +24,8 @@ const config: ExpoConfig = {
   android: {
     package: 'br.com.brincapoa.app',
     versionCode,
+    // As fotos vêm só da galeria: o seletor do sistema não precisa de permissão.
+    blockedPermissions: ['android.permission.CAMERA'],
     adaptiveIcon: { foregroundImage: './assets/icon-foreground.png', backgroundColor: '#10A9A5' },
   },
   plugins: [
@@ -33,6 +35,7 @@ const config: ExpoConfig = {
     'expo-secure-store',
     ['expo-location', { locationWhenInUsePermission: 'Usamos sua localização só para mostrar os lugares mais perto de você.' }],
     ['expo-speech-recognition', { microphonePermission: 'Usamos o microfone só enquanto você busca um lugar por voz.' }],
+    ['expo-notifications', { icon: './assets/icon-notification.png', color: '#15803D' }],
     ['expo-splash-screen', { image: './assets/icon-foreground.png', backgroundColor: '#FFF8E7', imageWidth: 200 }],
   ],
 };

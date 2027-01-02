@@ -1,9 +1,11 @@
 import {
-  accountSchema, favoritesResponseSchema, healthResponseSchema, loginResponseSchema, placesResponseSchema, type Profile, profileSchema,
+  accountSchema, favoritesResponseSchema, healthResponseSchema, loginResponseSchema, photosResponseSchema, placesResponseSchema, type Profile, profileSchema,
   type Report, type ReviewInput, reviewsResponseSchema, type Suggestion, suggestionResponseSchema, weatherResponseSchema,
 } from '@brinca/shared';
 
 const TIMEOUT_MS = 12_000;
+/** Uma foto pode demorar em rede de celular. */
+const UPLOAD_TIMEOUT_MS = 60_000;
 
 interface Parser<T> {
   parse(data: unknown): T;
@@ -23,9 +25,9 @@ interface Auth {
 }
 
 export function createApi(baseUrl: string, fetcher: typeof fetch = fetch, auth?: Auth) {
-  async function request(method: string, path: string, { body, signed = false }: { body?: unknown; signed?: boolean } = {}): Promise<Response> {
+  async function request(method: string, path: string, { body, signed = false, timeout = TIMEOUT_MS }: { body?: unknown; signed?: boolean; timeout?: number } = {}): Promise<Response> {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), timeout);
     const token = signed ? (auth?.token() ?? null) : null;
     try {
       const response = await fetcher(`${baseUrl.replace(/\/+$/, '')}${path}`, {
@@ -61,6 +63,10 @@ export function createApi(baseUrl: string, fetcher: typeof fetch = fetch, auth?:
     reviews: async (placeId: string) => (await json(request('GET', `/places/${placeId}/reviews`, { signed: true }), reviewsResponseSchema)).reviews,
     saveReview: (placeId: string, body: ReviewInput) => done(request('PUT', `/places/${placeId}/review`, { signed: true, body })),
     deleteReview: (placeId: string) => done(request('DELETE', `/places/${placeId}/review`, { signed: true })),
+    photos: async (placeId: string) => (await json(request('GET', `/places/${placeId}/photos`, { signed: true }), photosResponseSchema)).photos,
+    photoUrl: (id: string) => `${baseUrl.replace(/\/+$/, '')}/photos/${id}`,
+    addPhoto: (placeId: string, image: string) => done(request('POST', `/places/${placeId}/photos`, { signed: true, body: { image }, timeout: UPLOAD_TIMEOUT_MS })),
+    deletePhoto: (id: string) => done(request('DELETE', `/photos/${id}`, { signed: true })),
     suggest: (body: Suggestion) => json(request('POST', '/suggestions', { signed: true, body }), suggestionResponseSchema),
     report: (body: Report) => done(request('POST', '/reports', { signed: true, body })),
   };

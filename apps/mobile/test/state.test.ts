@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { formatDay } from '../src/lib/dates';
+import { formatDay, formatMoment, reminderTime } from '../src/lib/dates';
 import { directionsUrl, shareMessage } from '../src/lib/links';
 import { createPersistedStore } from '../src/state/persisted';
 import { parsePlan } from '../src/state/plan';
@@ -64,6 +64,16 @@ describe('roteiro salvo', () => {
     });
     for (const raw of [null, [], 'x', { saturday: 1, places: {} }, { saturday: '2027-01-02' }]) expect(parsePlan(raw)).toBeNull();
   });
+});
+
+it('lembra na sexta; se já passou, no sábado cedo; depois, não lembra', () => {
+  const at = (day: number, hour: number) => new Date(2027, 0, day, hour);
+  expect(reminderTime('2027-01-09', at(6, 10))).toEqual(at(8, 18));
+  expect(reminderTime('2027-01-09', at(8, 20))).toEqual(at(9, 8));
+  expect(reminderTime('2027-01-09', at(9, 9))).toBeNull();
+  // A véspera pode cair no mês e no ano anteriores.
+  expect(reminderTime('2028-01-01', new Date(2027, 11, 30))).toEqual(new Date(2027, 11, 31, 18));
+  expect(formatMoment(at(8, 18))).toBe('sexta, às 18h');
 });
 
 it('data escrita em português, sem mudar de dia pelo fuso', () => {

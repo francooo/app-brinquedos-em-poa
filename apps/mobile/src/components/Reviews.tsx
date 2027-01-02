@@ -1,4 +1,4 @@
-import type { Review } from '@brinca/shared';
+import type { Report, Review } from '@brinca/shared';
 import { useQuery } from '@tanstack/react-query';
 import { ActivityIndicator, Alert, StyleSheet, Text, View } from 'react-native';
 import { openSigned } from '../account';
@@ -64,7 +64,7 @@ function ReviewCard({ review }: { review: Review }) {
 export function useReport() {
   const toast = useToast();
   const signedIn = useStore(session) !== null;
-  return (kind: 'review' | 'place', id: string) => {
+  return (kind: Report['kind'], id: string) => {
     if (!signedIn) {
       toast('Entre na sua conta para denunciar.');
       return;

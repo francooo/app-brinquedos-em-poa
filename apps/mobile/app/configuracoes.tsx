@@ -6,6 +6,7 @@ import { Alert, Linking, Text } from 'react-native';
 import { deleteAccount, signOut } from '../src/account';
 import { API_URL, errorMessage } from '../src/api';
 import { LinkRow, Screen } from '../src/components/Form';
+import { ReminderRow } from '../src/components/ReminderRow';
 import { useToast } from '../src/components/Toast';
 import { type as text } from '../src/components/ui';
 import { useStore } from '../src/state/app';
@@ -31,7 +32,7 @@ export default function Settings() {
     }
   };
   const confirmDelete = () =>
-    Alert.alert('Excluir sua conta?', 'Seu perfil, suas avaliações e os favoritos salvos na conta são apagados na hora. Não dá para desfazer.', [
+    Alert.alert('Excluir sua conta?', 'Seu perfil, suas avaliações, suas fotos e os favoritos salvos na conta são apagados na hora. Não dá para desfazer.', [
       { text: 'Cancelar', style: 'cancel' },
       { text: 'Excluir conta', style: 'destructive', onPress: () => void act(() => deleteAccount(queryClient), 'Conta excluída. Seus dados foram apagados.') },
     ]);
@@ -40,6 +41,7 @@ export default function Settings() {
     <Screen title="Configurações ⚙️">
       <Text style={text.body}>{account ? `Você entrou como ${account.name}.` : 'Você está usando o app sem conta.'}</Text>
       {!account && <LinkRow label="Entrar com o Google" onPress={() => router.push('/entrar')} />}
+      <ReminderRow />
       <LinkRow label="🎡 Rever boas-vindas" onPress={() => router.push('/boas-vindas')} />
       <LinkRow label="🔒 Privacidade" onPress={() => void Linking.openURL(`${API_URL}/privacidade`)} />
       <LinkRow label="🗺️ Crédito do mapa: OpenStreetMap" onPress={() => void Linking.openURL('https://www.openstreetmap.org/copyright')} />

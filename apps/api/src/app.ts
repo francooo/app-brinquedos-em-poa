@@ -11,6 +11,7 @@ import type { Db } from './db/client';
 import { places, reviews } from './db/schema';
 import type { FindAddress } from './discovery/osm';
 import type { DiscoveryResult } from './discovery/run';
+import { createPhotoRoutes } from './photos/routes';
 import { privacyPage } from './privacy';
 
 export interface AppOptions {
@@ -38,6 +39,7 @@ export function createApp(db: Db, { curatorToken, cronSecret, discover, verifyGo
   app.route('/auth', createAuthRoutes(db, verifyGoogle));
   app.route('/me', createAccountRoutes(db));
   app.route('/', createCommunityRoutes(db, findAddress ?? (async () => 'unavailable')));
+  app.route('/', createPhotoRoutes(db));
 
   app.get('/health', async (c) => {
     c.header('Cache-Control', 'no-store');

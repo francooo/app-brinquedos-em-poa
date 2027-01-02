@@ -3,6 +3,10 @@
 set -uo pipefail
 root=$(pwd)
 mkdir -p telas
+# Retrato da NASA, em domínio público, para provar que o app recusa rostos.
+FOTO_COM_ROSTO=$(mktemp)
+export FOTO_COM_ROSTO
+curl -fsSL --retry 3 -o "$FOTO_COM_ROSTO" https://raw.githubusercontent.com/scikit-image/scikit-image/v0.22.0/skimage/data/astronaut.png || exit 1
 node apps/mobile/e2e/api-falsa.mjs > telas/api.log 2>&1 &
 server=$!
 adb reverse tcp:3333 tcp:3333

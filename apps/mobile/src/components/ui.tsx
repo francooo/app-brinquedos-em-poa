@@ -53,7 +53,7 @@ interface ChipProps {
 export function Chip({ label, selected, onPress, palette = gradients.chip }: ChipProps) {
   const text = <Text style={[styles.chipText, selected && { color: colors.white }]}>{label}</Text>;
   return (
-    <Press onPress={onPress} accessibilityState={{ selected }}>
+    <Press onPress={onPress} accessibilityState={{ selected }} hitSlop={{ top: 4, bottom: 4 }}>
       {selected ? (
         <LinearGradient colors={palette} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.chip, { borderColor: 'transparent' }]}>
           {text}
@@ -76,8 +76,8 @@ export function Tag({ label, tone = 'plain' }: { label: string; tone?: 'plain' |
 export function EmptyState({ emoji, title, text, children }: { emoji: string; title: string; text: string; children?: ReactNode }) {
   return (
     <View style={styles.empty}>
-      <Text style={{ fontSize: 54 }}>{emoji}</Text>
-      <Text style={styles.emptyTitle}>{title}</Text>
+      <Text style={{ fontSize: 54 }} importantForAccessibility="no">{emoji}</Text>
+      <Text style={styles.emptyTitle} accessibilityRole="header">{title}</Text>
       <Text style={styles.emptyText}>{text}</Text>
       {children}
     </View>

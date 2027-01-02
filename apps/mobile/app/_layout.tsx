@@ -13,6 +13,7 @@ import { useFavoritesSync } from '../src/account';
 import { CelebrationProvider } from '../src/components/Celebration';
 import { ToastProvider } from '../src/components/Toast';
 import { LocationProvider } from '../src/hooks/useLocation';
+import { useReminderTap } from '../src/reminder';
 import { loadState } from '../src/state/app';
 import { colors } from '../src/theme/tokens';
 
@@ -22,8 +23,10 @@ const WEEK = 7 * 24 * 60 * 60 * 1000;
 const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: WEEK, staleTime: 60_000, retry: 1 } } });
 const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'brinca_cache' });
 
-function FavoritesSync() {
+/** O que roda em segundo plano enquanto o app está aberto. */
+function Background() {
   useFavoritesSync();
+  useReminderTap();
   return null;
 }
 
@@ -53,7 +56,7 @@ export default function RootLayout() {
       <LocationProvider>
         <ToastProvider>
           <CelebrationProvider>
-            <FavoritesSync />
+            <Background />
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="boas-vindas" options={{ animation: 'fade' }} />

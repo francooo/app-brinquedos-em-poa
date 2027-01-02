@@ -5,3 +5,4 @@ export * from './geo';
 export * from './format';
 export * from './account';
 export * from './weather';
+export * from './photo';

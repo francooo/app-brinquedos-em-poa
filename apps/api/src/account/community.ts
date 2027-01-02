@@ -3,7 +3,7 @@ import { and, count, desc, eq, gt } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { Db } from '../db/client';
-import { auditLog, places, reports, reviews, users } from '../db/schema';
+import { auditLog, photos, places, reports, reviews, users } from '../db/schema';
 import type { FindAddress } from '../discovery/osm';
 import { isSamePlace, lookFor, slugify } from '../discovery/place';
 import { readBody } from '../http';
@@ -129,13 +129,16 @@ export function createCommunityRoutes(db: Db, findAddress: FindAddress) {
     const [target] =
       kind === 'review'
         ? await db.select({ id: reviews.id }).from(reviews).where(eq(reviews.id, id))
-        : await db.select({ id: places.id }).from(places).where(and(eq(places.id, id), eq(places.origin, 'community')));
+        : kind === 'photo'
+          ? await db.select({ id: photos.id }).from(photos).where(eq(photos.id, id))
+          : await db.select({ id: places.id }).from(places).where(and(eq(places.id, id), eq(places.origin, 'community')));
     if (!target) return c.json({ error: 'not_found' }, 404);
 
     await db.insert(reports).values({ userId: c.get('user').id, targetId: id }).onConflictDoNothing();
     const [received] = await db.select({ total: count() }).from(reports).where(eq(reports.targetId, id));
     if (received!.total >= REPORTS_TO_HIDE) {
       if (kind === 'review') await db.update(reviews).set({ hidden: true }).where(eq(reviews.id, id));
+      else if (kind === 'photo') await db.delete(photos).where(eq(photos.id, id));
       else await db.update(places).set({ status: 'rejected', updatedAt: new Date() }).where(eq(places.id, id));
       await db.insert(auditLog).values({ action: 'hide_reported', entity: kind, entityId: id });
     }

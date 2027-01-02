@@ -80,7 +80,7 @@ function ProfileForm({ account }: { account: Account }) {
   return (
     <>
       <View style={styles.who}>
-        <Text style={{ fontSize: 46 }}>🦊</Text>
+        <Text style={{ fontSize: 46 }} importantForAccessibility="no">🦊</Text>
         <Text style={styles.name}>{account.name}</Text>
       </View>
       <Field label="Idade das crianças" hint="Usamos para avisar quando um lugar combina com elas. Não pedimos nome nem data de nascimento.">

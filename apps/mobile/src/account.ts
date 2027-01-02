@@ -84,6 +84,7 @@ export async function deleteAccount(queryClient: QueryClient): Promise<void> {
 function forgetCached(queryClient: QueryClient): void {
   queryClient.removeQueries({ queryKey: ['account'] });
   queryClient.removeQueries({ queryKey: ['reviews'] });
+  queryClient.removeQueries({ queryKey: ['photos'] });
 }
 
 /** Abre a tela, passando antes pelo login quando preciso. */

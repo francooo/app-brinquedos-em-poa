@@ -19,14 +19,16 @@ export const privacyPage = (contact: string | undefined) => (c: Context) => {
 <h2>O que guardamos de quem entra na conta</h2>
 <ul>
 <li>O nome e o identificador da sua conta Google. Seu e-mail e sua senha não são guardados.</li>
-<li>Seus favoritos, suas avaliações e os lugares que você sugerir.</li>
+<li>Seus favoritos, suas avaliações, suas fotos e os lugares que você sugerir.</li>
 <li>Se você preencher o perfil: as faixas etárias das crianças e o bairro. Nunca pedimos nome nem data de nascimento delas.</li>
 </ul>
 <h2>O que fica só no aparelho</h2>
-<p>Sua localização é usada no próprio aparelho, para ordenar os lugares por distância. Ela não é enviada para nós.</p>
+<p>Sua localização é usada no próprio aparelho, para ordenar os lugares por distância. Ela não é enviada para nós. O lembrete do fim de semana também é agendado só no aparelho.</p>
 <p>A busca por voz só liga o microfone quando você toca nele. Quem transforma a fala em texto é o serviço de voz do seu celular, em geral o do Google, que pode processar o áudio nos servidores dele. Nós não recebemos nem guardamos o áudio.</p>
 <h2>O que outras pessoas veem</h2>
-<p>Nas avaliações aparecem seu primeiro nome, as estrelas, o comentário e a data. Lugares sugeridos aparecem sem o seu nome.</p>
+<p>Nas avaliações aparecem seu primeiro nome, as estrelas, o comentário e a data. Lugares sugeridos e fotos aparecem sem o seu nome.</p>
+<h2>Fotos</h2>
+<p>Antes do envio, o próprio aparelho procura rostos na foto e recusa as que têm algum. A foto não sai do aparelho para isso, mas o componente do Google que faz a verificação (ML Kit) pode enviar ao Google dados técnicos de uso. A verificação pode falhar: confira a foto antes de enviar. A localização e os outros dados gravados na foto são removidos. Fotos denunciadas por três pessoas são apagadas.</p>
 <h2>Com quem compartilhamos</h2>
 <p>Não vendemos dados nem usamos anúncios. O login é feito pelo Google, e os dados ficam em servidores da Vercel e da Neon. O endereço de um lugar sugerido é conferido no OpenStreetMap, sem identificar você.</p>
 <h2>Como apagar seus dados</h2>
