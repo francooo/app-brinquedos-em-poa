@@ -42,6 +42,8 @@ export const placeSchema = z.object({
   rating: z.number().min(1).max(5).nullable(),
   reviewCount: z.number().int().min(0),
   publishedAt: z.string().nullable(),
+  /** Sugerido por uma família, e não coletado: pode ser denunciado. */
+  community: z.boolean().optional(),
 });
 
 export const placesResponseSchema = z.object({ places: z.array(placeSchema) });

@@ -1,13 +1,16 @@
 import { type AgeFilter, type AreaFilter, type CategoryFilter, filterPlaces, type PlaceWithDistance, type SortMode } from '@brinca/shared';
+import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { openSigned } from '../../src/account';
 import { Icon } from '../../src/components/Icon';
 import { NewPlacesSheet } from '../../src/components/NewPlacesSheet';
 import { PlaceCard } from '../../src/components/PlaceCard';
 import { TAB_BAR_SPACE } from '../../src/components/TabBar';
 import { useToast } from '../../src/components/Toast';
 import { Chip, EmptyState, GradientButton, type GradientColors, Press, type as text } from '../../src/components/ui';
+import { useAccount } from '../../src/hooks/useAccount';
 import { useLocation } from '../../src/hooks/useLocation';
 import { usePlaces } from '../../src/hooks/usePlaces';
 import { colors, fonts, gradients, radii } from '../../src/theme/tokens';
@@ -63,6 +66,10 @@ export default function Explore() {
   const [checking, setChecking] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
+  const { data: account } = useAccount();
+  const home = account?.profile.homeNeighborhood ?? null;
+  const areas = useMemo(() => withHome(home), [home]);
+
   const list = useMemo(() => filterPlaces(places, { query, area, category, age, sort }), [places, query, area, category, age, sort]);
   const freeCount = useMemo(() => places.filter((p) => p.type === 'free').length, [places]);
   const filtering = query !== '' || area !== null || category !== 'all' || age !== 'all';
@@ -108,9 +115,14 @@ export default function Explore() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} colors={[colors.purple, colors.pink]} progressViewOffset={insets.top} />}
         ListHeaderComponent={
           <View>
-            <Text style={styles.greeting} accessibilityRole="header">
-              Olá, família! ☀️
-            </Text>
+            <View style={styles.hello}>
+              <Text style={[styles.greeting, { flex: 1 }]} accessibilityRole="header" numberOfLines={1}>
+                Olá, {account?.name.split(' ')[0] ?? 'família'}! ☀️
+              </Text>
+              <Press onPress={() => router.push('/perfil')} accessibilityLabel="Perfil da família" style={styles.avatar}>
+                <Text style={{ fontSize: 24 }}>🦊</Text>
+              </Press>
+            </View>
             <Text style={text.body}>Bora brincar hoje? Parques e pracinhas de POA:</Text>
             <GradientButton
               label="Verificar lugares novos"
@@ -139,7 +151,7 @@ export default function Explore() {
               )}
             </View>
 
-            <ChipRow options={AREAS} selected={area} onSelect={setArea} palette={gradients.primary} />
+            <ChipRow options={areas} selected={area} onSelect={setArea} palette={gradients.primary} />
             <ChipRow options={CATEGORIES} selected={category} onSelect={setCategory} />
             <ChipRow options={AGES} selected={age} onSelect={setAge} palette={gradients.age} />
 
@@ -169,6 +181,9 @@ export default function Explore() {
           )
         }
       />
+      <Press onPress={() => openSigned('/sugerir')} accessibilityLabel="Sugerir um lugar" style={[styles.fab, { bottom: insets.bottom + TAB_BAR_SPACE }]}>
+        <Icon name="plus" size={26} color={colors.white} />
+      </Press>
       {checking && (
         <NewPlacesSheet
           onClose={() => {
@@ -179,6 +194,13 @@ export default function Explore() {
       )}
     </>
   );
+}
+
+/** O bairro da família vem logo depois de "Todos os bairros". */
+function withHome(home: string | null): Option<AreaFilter>[] {
+  if (!home) return AREAS;
+  const others = AREAS.filter(({ value }) => !(value && 'neighborhood' in value && value.neighborhood === home));
+  return [others[0]!, { value: { neighborhood: home }, label: `🏡 ${home}` }, ...others.slice(1)];
 }
 
 interface ChipRowProps<T> {
@@ -199,6 +221,15 @@ function ChipRow<T>({ options, selected, onSelect, palette }: ChipRowProps<T>) {
 }
 
 const styles = StyleSheet.create({
+  hello: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  avatar: {
+    width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radii.full, borderWidth: 2, borderColor: colors.line,
+    backgroundColor: colors.white,
+  },
+  fab: {
+    position: 'absolute', right: 18, width: 58, height: 58, alignItems: 'center', justifyContent: 'center', borderRadius: radii.full,
+    borderWidth: 3, borderColor: colors.white, backgroundColor: colors.pink, boxShadow: '0px 12px 24px -8px rgba(241, 91, 181, 0.65)',
+  },
   greeting: { fontFamily: fonts.display, fontSize: 27, color: colors.ink },
   search: {
     flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, marginTop: 16, marginBottom: 6, paddingHorizontal: 14,

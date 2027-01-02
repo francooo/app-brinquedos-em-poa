@@ -157,3 +157,40 @@ export function createStreetFinder(fetcher: typeof fetch = fetch, intervalMs = 1
     }
   };
 }
+
+export interface FoundAddress extends Coordinates {
+  neighborhood: string;
+}
+/** `null`: não existe em Porto Alegre. `unavailable`: o serviço não respondeu. */
+export type FindAddress = (address: string) => Promise<FoundAddress | null | 'unavailable'>;
+
+// Um resultado que é só a cidade ou o bairro não confirma o endereço.
+const TOO_BROAD = ['city', 'municipality', 'state', 'country', 'region', 'suburb', 'neighbourhood', 'city_district', 'postcode', 'cape', 'bay'];
+
+export function createAddressFinder(fetcher: typeof fetch = fetch): FindAddress {
+  const schema = z.array(
+    z.object({
+      lat: z.coerce.number(),
+      lon: z.coerce.number(),
+      addresstype: z.string().default(''),
+      address: z.object({ suburb: z.string().optional(), city: z.string().optional() }).default({}),
+    }),
+  );
+  return async (address) => {
+    try {
+      const params = new URLSearchParams({ q: `${address}, Porto Alegre, RS, Brasil`, format: 'jsonv2', limit: '3', addressdetails: '1', 'accept-language': 'pt-BR' });
+      const response = await fetcher(`https://nominatim.openstreetmap.org/search?${params}`, {
+        headers: { 'User-Agent': USER_AGENT },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!response.ok) throw new Error(`OpenStreetMap respondeu ${response.status}`);
+      const hit = schema
+        .parse(await response.json())
+        .find((h) => !TOO_BROAD.includes(h.addresstype) && (h.address.city ?? 'Porto Alegre') === 'Porto Alegre' && isInPortoAlegre({ lat: h.lat, lng: h.lon }));
+      return hit ? { lat: hit.lat, lng: hit.lon, neighborhood: hit.address.suburb ?? '' } : null;
+    } catch (error) {
+      console.error('endereço não conferido:', error);
+      return 'unavailable';
+    }
+  };
+}

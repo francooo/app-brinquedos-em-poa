@@ -46,6 +46,17 @@ A página `/curadoria` é opcional e serve para corrigir ou retirar um lugar. O 
 
 Os dados do OpenStreetMap são © dos colaboradores (licença ODbL), e o crédito precisa continuar visível no app.
 
+## Contas e comunidade
+
+O app pede o login do Google, e a API confere o token e devolve uma sessão própria (o banco guarda só o hash). Para ligar o login, crie dois clientes OAuth no mesmo projeto do Google Cloud:
+
+1. **Web**: o ID vai em `GOOGLE_WEB_CLIENT_ID`, na Vercel e nas variáveis do GitHub. Ele não é secreto.
+2. **Android**: pacote `br.com.brincapoa.app` e o SHA-1 do certificado de assinatura. O ID não é usado em lugar nenhum, mas sem ele o Google recusa o login.
+
+Na tela de consentimento, a política de privacidade é `/privacidade`, na API. `PRIVACY_CONTACT` mostra um contato nela.
+
+Sugestões de lugares são publicadas na hora, depois de conferir o endereço no OpenStreetMap, com limite de 3 por dia. Avaliações e lugares sugeridos saem do ar com 3 denúncias de pessoas diferentes.
+
 ## Percurso no emulador
 
 O workflow **Percurso no emulador** abre o app com os lugares fictícios do kit, passa pelas telas e guarda as capturas em *Artifacts*.
@@ -57,6 +68,6 @@ O workflow **APK Android** compila, assina e confere o APK. Baixe em *Actions �
 | Nome no GitHub | Tipo |
 |---|---|
 | `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` | Secrets |
-| `API_URL`, `ANDROID_CERT_SHA256` | Variables |
+| `API_URL`, `ANDROID_CERT_SHA256`, `GOOGLE_WEB_CLIENT_ID` | Variables |
 
 A chave de assinatura nunca pode mudar: com outra chave, o Android recusa a atualização.

@@ -9,6 +9,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { useFavoritesSync } from '../src/account';
 import { ToastProvider } from '../src/components/Toast';
 import { LocationProvider } from '../src/hooks/useLocation';
 import { loadState } from '../src/state/app';
@@ -19,6 +20,11 @@ void SplashScreen.preventAutoHideAsync();
 const WEEK = 7 * 24 * 60 * 60 * 1000;
 const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: WEEK, staleTime: 60_000, retry: 1 } } });
 const persister = createAsyncStoragePersister({ storage: AsyncStorage, key: 'brinca_cache' });
+
+function FavoritesSync() {
+  useFavoritesSync();
+  return null;
+}
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -45,6 +51,7 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <LocationProvider>
         <ToastProvider>
+          <FavoritesSync />
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="boas-vindas" options={{ animation: 'fade' }} />

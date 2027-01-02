@@ -1,20 +1,29 @@
 import type { HealthResponse, Place } from '@brinca/shared';
-import { avg, count, desc, eq, sql } from 'drizzle-orm';
+import { and, avg, count, desc, eq, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
+import { createCommunityRoutes } from './account/community';
+import type { VerifyGoogle } from './account/google';
+import { createAccountRoutes, createAuthRoutes } from './account/routes';
 import { requireBearer } from './curation/auth';
 import { curationPage } from './curation/page';
 import { createCurationRoutes } from './curation/routes';
 import type { Db } from './db/client';
 import { places, reviews } from './db/schema';
+import type { FindAddress } from './discovery/osm';
 import type { DiscoveryResult } from './discovery/run';
+import { privacyPage } from './privacy';
 
 export interface AppOptions {
   curatorToken?: string;
   cronSecret?: string;
   discover?: () => Promise<DiscoveryResult>;
+  /** Sem ele, o login responde que ainda não foi configurado. */
+  verifyGoogle?: VerifyGoogle;
+  findAddress?: FindAddress;
+  privacyContact?: string;
 }
 
-export function createApp(db: Db, { curatorToken, cronSecret, discover }: AppOptions = {}) {
+export function createApp(db: Db, { curatorToken, cronSecret, discover, verifyGoogle, findAddress, privacyContact }: AppOptions = {}) {
   const app = new Hono();
 
   app.get('/curadoria', curationPage);
@@ -23,6 +32,11 @@ export function createApp(db: Db, { curatorToken, cronSecret, discover }: AppOpt
     if (!discover) return c.json({ error: 'not_configured' }, 503);
     return c.json(await discover());
   });
+
+  app.get('/privacidade', privacyPage(privacyContact));
+  app.route('/auth', createAuthRoutes(db, verifyGoogle));
+  app.route('/me', createAccountRoutes(db));
+  app.route('/', createCommunityRoutes(db, findAddress ?? (async () => 'unavailable')));
 
   app.get('/health', async (c) => {
     c.header('Cache-Control', 'no-store');
@@ -39,7 +53,7 @@ export function createApp(db: Db, { curatorToken, cronSecret, discover }: AppOpt
     const rows = await db
       .select({ place: places, rating: avg(reviews.stars), reviewCount: count(reviews.id) })
       .from(places)
-      .leftJoin(reviews, eq(reviews.placeId, places.id))
+      .leftJoin(reviews, and(eq(reviews.placeId, places.id), eq(reviews.hidden, false)))
       .where(eq(places.status, 'published'))
       .groupBy(places.id)
       .orderBy(desc(places.publishedAt), places.name);
@@ -69,6 +83,7 @@ export function createApp(db: Db, { curatorToken, cronSecret, discover }: AppOpt
       rating: rating === null ? null : Math.round(Number(rating) * 10) / 10,
       reviewCount,
       publishedAt: p.publishedAt?.toISOString() ?? null,
+      community: p.origin === 'community',
     }));
     c.header('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     return c.json({ places: result });

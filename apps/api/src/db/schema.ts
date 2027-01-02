@@ -19,7 +19,6 @@ export const users = pgTable('users', {
   id: id(),
   googleSub: text('google_sub').notNull().unique(),
   name: text('name').notNull(),
-  email: text('email').notNull(),
   role: userRole('role').notNull().default('family'),
   createdAt: createdAt(),
 });
@@ -113,12 +112,26 @@ export const reviews = pgTable(
     userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
     stars: integer('stars').notNull(),
     comment: text('comment'),
+    /** Escondida depois de várias denúncias; não conta na nota. */
+    hidden: boolean('hidden').notNull().default(false),
     createdAt: createdAt(),
   },
   (t) => [
     uniqueIndex('reviews_place_user_idx').on(t.placeId, t.userId),
     check('reviews_stars_range', sql`${t.stars} between 1 and 5`),
   ],
+);
+
+/** Uma denúncia por pessoa: com várias, o conteúdo sai do ar sozinho. */
+export const reports = pgTable(
+  'reports',
+  {
+    userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+    /** Id da avaliação ou do lugar. */
+    targetId: uuid('target_id').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.targetId, t.userId] })],
 );
 
 /** Toda foto nasce pendente: pode mostrar crianças. */

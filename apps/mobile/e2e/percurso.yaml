@@ -47,14 +47,83 @@ appId: br.com.brincapoa.app
     timeout: 15000
 - takeScreenshot: 08-novidades
 - tapOn: 'Ver a lista'
+# Conta: entrar leva os favoritos do aparelho e volta para a tela pedida.
+- tapOn: 'Perfil da família'
+- assertVisible: 'Entre para criar seu perfil'
+- tapOn: 'Entrar'
+- assertVisible: 'Guardamos só o seu nome.*'
+- takeScreenshot: 10-entrar
+- tapOn: 'Entrar com o Google'
+- extendedWaitUntil:
+    visible: 'Ana Souza'
+    timeout: 15000
+- tapOn: '🧒 3–5 anos'
+- tapOn: 'Procurar bairro'
+- inputText: 'moinhos'
+- hideKeyboard
+- tapOn: 'Moinhos de Vento'
+- takeScreenshot: 11-perfil
+- scrollUntilVisible:
+    element: 'Salvar perfil.*'
+- tapOn: 'Salvar perfil.*'
+- extendedWaitUntil:
+    visible: 'Olá, Ana.*'
+    timeout: 10000
+- assertVisible: '🏡 Moinhos de Vento'
+- takeScreenshot: 12-explorar-com-conta
+- tapOn: 'Sugerir um lugar'
+# O primeiro é o rótulo; o segundo, o campo.
+- tapOn: { text: 'Nome do lugar', index: 1 }
+- inputText: 'Pracinha do Percurso'
+- hideKeyboard
+- tapOn: { text: 'Endereço', index: 1 }
+- inputText: 'Rua de Teste 10'
+- hideKeyboard
+- takeScreenshot: 13-sugerir
+- scrollUntilVisible:
+    element: 'Enviar sugestão.*'
+- tapOn: 'Enviar sugestão.*'
+- extendedWaitUntil:
+    visible: '15 lugares para brincar'
+    timeout: 15000
+- scrollUntilVisible:
+    element: 'Pracinha do Percurso.*'
+- tapOn: 'Pracinha do Percurso.*'
+- scrollUntilVisible:
+    element: '⭐ Avaliar este lugar'
+- tapOn: '⭐ Avaliar este lugar'
+- tapOn: '4 estrelas'
+- tapOn: 'Comentário'
+- inputText: 'Muita sombra'
+- hideKeyboard
+- takeScreenshot: 14-avaliar
+- tapOn: 'Publicar avaliação'
+- extendedWaitUntil:
+    visible: 'Muita sombra'
+    timeout: 10000
+- takeScreenshot: 15-avaliacoes
+- tapOn: 'Voltar'
 # Sem rede: a lista e os favoritos continuam disponíveis.
 - stopApp
 - setAirplaneMode: enabled
 - launchApp
 - extendedWaitUntil:
-    visible: '14 lugares para brincar'
+    visible: '15 lugares para brincar'
     timeout: 30000
 - tapOn: 'Favoritos.*'
 - assertVisible: '1 lugar salvo.*'
 - takeScreenshot: 09-sem-internet
 - setAirplaneMode: disabled
+# Excluir a conta mantém o aparelho utilizável.
+- tapOn: 'Explorar'
+- tapOn: 'Perfil da família'
+- scrollUntilVisible:
+    element: '⚙️ Configurações'
+- tapOn: '⚙️ Configurações'
+- assertVisible: 'Você entrou como Ana Souza.'
+- takeScreenshot: 16-configuracoes
+- tapOn: 'Excluir minha conta'
+- tapOn: '(?i)Excluir conta'
+- extendedWaitUntil:
+    visible: 'Olá, família.*'
+    timeout: 15000
