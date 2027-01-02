@@ -1,19 +1,21 @@
 import { type AgeFilter, type AreaFilter, type CategoryFilter, filterPlaces, isRainy, type PlaceWithDistance, type SortMode } from '@brinca/shared';
 import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { openSigned } from '../../src/account';
 import { Icon } from '../../src/components/Icon';
 import { LuckyDice } from '../../src/components/LuckyDice';
 import { NewPlacesSheet } from '../../src/components/NewPlacesSheet';
 import { PlaceCard } from '../../src/components/PlaceCard';
+import { PlacesSkeleton } from '../../src/components/Skeleton';
 import { TAB_BAR_SPACE } from '../../src/components/TabBar';
 import { useToast } from '../../src/components/Toast';
 import { Chip, EmptyState, GradientButton, type GradientColors, Press, type as text } from '../../src/components/ui';
 import { VoiceSearch } from '../../src/components/VoiceSearch';
 import { useAccount } from '../../src/hooks/useAccount';
 import { useLocation } from '../../src/hooks/useLocation';
+import { useNotices } from '../../src/hooks/useNotices';
 import { usePlaces } from '../../src/hooks/usePlaces';
 import { useWeather } from '../../src/hooks/useWeather';
 import { rainMode, useStore } from '../../src/state/app';
@@ -73,6 +75,7 @@ export default function Explore() {
 
   const coveredOnly = useStore(rainMode);
   const { today } = useWeather();
+  const unread = useNotices().unread.length;
 
   const { data: account } = useAccount();
   const home = account?.profile.homeNeighborhood ?? null;
@@ -128,6 +131,20 @@ export default function Explore() {
               <Text style={[styles.greeting, { flex: 1 }]} accessibilityRole="header" numberOfLines={1}>
                 Olá, {account?.name.split(' ')[0] ?? 'família'}! ☀️
               </Text>
+              <Press
+                onPress={() => router.push('/avisos')}
+                accessibilityLabel={unread === 0 ? 'Avisos' : `Avisos, ${unread} ${unread === 1 ? 'não lido' : 'não lidos'}`}
+                style={styles.avatar}
+              >
+                <Icon name="bell" size={22} color="#6D28D9" />
+                {unread > 0 && (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText} allowFontScaling={false}>
+                      {unread}
+                    </Text>
+                  </View>
+                )}
+              </Press>
               <Press onPress={() => router.push('/perfil')} accessibilityLabel="Perfil da família" style={styles.avatar}>
                 <Text style={{ fontSize: 24 }}>🦊</Text>
               </Press>
@@ -187,7 +204,7 @@ export default function Explore() {
         }
         ListEmptyComponent={
           isPending ? (
-            <ActivityIndicator size="large" color={colors.purple} style={{ marginTop: 36 }} accessibilityLabel="Carregando lugares" />
+            <PlacesSkeleton />
           ) : places.length > 0 && filtering ? (
             <EmptyState emoji="🧸" title="Nada por aqui... ainda!" text="Tente outro bairro ou limpe os filtros para ver todos os lugares.">
               <GradientButton label="Limpar filtros" compact onPress={clear} />
@@ -264,6 +281,11 @@ const styles = StyleSheet.create({
     width: 48, height: 48, alignItems: 'center', justifyContent: 'center', borderRadius: radii.full, borderWidth: 2, borderColor: colors.line,
     backgroundColor: colors.white,
   },
+  badge: {
+    position: 'absolute', top: -4, right: -4, minWidth: 20, height: 20, paddingHorizontal: 4, alignItems: 'center', justifyContent: 'center',
+    borderRadius: radii.full, borderWidth: 2, borderColor: colors.white, backgroundColor: '#E11D48',
+  },
+  badgeText: { fontFamily: fonts.bodyBold, fontSize: 10, lineHeight: 14, color: colors.white },
   fab: {
     position: 'absolute', right: 18, width: 58, height: 58, alignItems: 'center', justifyContent: 'center', borderRadius: radii.full,
     borderWidth: 3, borderColor: colors.white, backgroundColor: colors.pink, boxShadow: '0px 12px 24px -8px rgba(241, 91, 181, 0.65)',

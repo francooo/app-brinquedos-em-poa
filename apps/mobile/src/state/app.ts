@@ -20,12 +20,18 @@ export const pendingFavorites = createPersistedStore<PendingFavorites>(AsyncStor
 
 /** Roteiro que a família salvou. Vale só para o fim de semana em que foi feito. */
 export const savedPlan = createPersistedStore<SavedPlan | null>(AsyncStorage, 'brinca_roteiro', null, parsePlan);
+/** Primeira abertura: o que já estava no app antes dela não é novidade. */
+export const noticesSince = createPersistedStore<number | null>(AsyncStorage, 'brinca_avisos_desde', null, timestamp);
+export const readNotices = createPersistedStore<string[]>(AsyncStorage, 'brinca_avisos_lidos', [], strings);
 /** A família quer ser lembrada do roteiro salvo. */
 export const reminderOn = createPersistedStore<boolean>(AsyncStorage, 'brinca_lembrete', false, (raw) => raw === true);
 /** Filtra lista e mapa. Não é gravado: amanhã pode fazer sol. */
 export const rainMode = createMemoryStore(false);
 
-export const loadState = () => Promise.all([favorites, onboarded, lastChecked, pendingFavorites, savedPlan, reminderOn, session].map((store) => store.load()));
+export async function loadState(): Promise<void> {
+  await Promise.all([favorites, onboarded, lastChecked, pendingFavorites, savedPlan, reminderOn, noticesSince, readNotices, session].map((store) => store.load()));
+  if (noticesSince.get() === null) noticesSince.set(() => Date.now());
+}
 
 export function useStore<T>(store: Pick<PersistedStore<T>, 'get' | 'subscribe'>): T {
   return useSyncExternalStore(store.subscribe, store.get, store.get);

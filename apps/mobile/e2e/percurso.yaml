@@ -13,6 +13,13 @@ appId: br.com.brincapoa.app
     visible: '14 lugares para brincar'
     timeout: 30000
 - takeScreenshot: 02-explorar
+# Avisos: a previsão da API falsa é de chuva para hoje.
+- tapOn: 'Avisos, .*'
+- assertVisible: '.*Hoje pode chover.*'
+- takeScreenshot: 26-avisos
+- tapOn: 'Marcar tudo como lido'
+- tapOn: 'Voltar'
+- assertVisible: 'Avisos'
 - tapOn: '⭐ Pagos'
 - assertVisible: '4 lugares para brincar'
 - tapOn: '✨ Todos'
@@ -27,6 +34,14 @@ appId: br.com.brincapoa.app
     visible: 'Como chegar'
     timeout: 10000
 - takeScreenshot: 04-detalhes
+- setLocation: { latitude: -30.038, longitude: -51.215 }
+- scrollUntilVisible:
+    element: '🧭 Ver tempo até aqui'
+- tapOn: '🧭 Ver tempo até aqui'
+- extendedWaitUntil:
+    visible: '🚗 cerca de .* min de carro.*'
+    timeout: 20000
+- takeScreenshot: 25-tempo-do-trajeto
 - scrollUntilVisible:
     element: 'Brinquedos adaptados.*'
 - takeScreenshot: 05-estrutura
@@ -86,7 +101,13 @@ appId: br.com.brincapoa.app
     visible: 'Tudo atualizado!'
     timeout: 15000
 - takeScreenshot: 08-novidades
-- tapOn: 'Ver a lista'
+# Arrastar para baixo fecha o painel.
+- swipe:
+    from: 'Tudo atualizado!'
+    direction: DOWN
+- extendedWaitUntil:
+    notVisible: 'Tudo atualizado!'
+    timeout: 5000
 # Conta: entrar leva os favoritos do aparelho e volta para a tela pedida.
 - tapOn: 'Perfil da família'
 - assertVisible: 'Entre para criar seu perfil'
@@ -183,6 +204,11 @@ appId: br.com.brincapoa.app
 - tapOn: '⚙️ Configurações'
 - assertVisible: 'Você entrou como Ana Souza.'
 - takeScreenshot: 16-configuracoes
+- tapOn: '❓ Ajuda'
+- tapOn: 'Como acho parques gratuitos.*'
+- assertVisible: '.*pins verdes são os gratuitos.*'
+- takeScreenshot: 27-ajuda
+- tapOn: 'Voltar'
 - tapOn: 'Excluir minha conta'
 - tapOn: '(?i)Excluir conta'
 - extendedWaitUntil:

@@ -1,4 +1,4 @@
-import { filterPlaces, formatAge, formatPrice, formatRating, isInPortoAlegre, mapPosition } from '@brinca/shared';
+import { filterPlaces, formatAge, formatPrice, formatRating, formatTrip, isInPortoAlegre, mapPosition } from '@brinca/shared';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -65,7 +65,7 @@ export default function MapScreen() {
                 {selected.name}
               </Text>
               <Text style={styles.meta} numberOfLines={2}>
-                {[formatPrice(selected), formatAge(selected), selected.rating !== null && `⭐ ${formatRating(selected.rating)}`]
+                {[formatPrice(selected), formatAge(selected), selected.rating !== null && `⭐ ${formatRating(selected.rating)}`, formatTrip(selected.distanceKm)]
                   .filter(Boolean)
                   .join(' · ')}
               </Text>

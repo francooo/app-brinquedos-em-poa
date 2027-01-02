@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  distanceKm, formatAge, formatDistance, formatPrice, isInPortoAlegre, isNewPlace, mapPosition, zoneFromCoordinates,
+  distanceKm, estimateTrip, formatAge, formatDistance, formatPrice, formatTrip, isInPortoAlegre, isNewPlace, mapPosition, zoneFromCoordinates,
 } from '../src';
 
 // Coordenadas aproximadas, suficientes para conferir a orientação do mapa.
@@ -13,6 +13,13 @@ describe('geografia', () => {
   it('calcula distância', () => {
     expect(distanceKm(redencao, redencao)).toBe(0);
     expect(distanceKm(redencao, germania)).toBeCloseTo(5.8, 0);
+  });
+
+  it('estima o tempo a pé ou de carro', () => {
+    expect(estimateTrip(0)).toEqual({ mode: 'walk', minutes: 1 });
+    expect(formatTrip(1)).toBe('🚶 cerca de 17 min a pé');
+    expect(formatTrip(5)).toBe('🚗 cerca de 19 min de carro');
+    for (const km of [null, undefined, 300]) expect(formatTrip(km)).toBeNull();
   });
 
   it('identifica a zona', () => {

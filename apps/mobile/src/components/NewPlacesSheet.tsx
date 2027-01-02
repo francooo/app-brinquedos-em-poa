@@ -1,7 +1,7 @@
 import type { Place } from '@brinca/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useMemo, useState } from 'react';
+import { Animated, Modal, PanResponder, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { api } from '../api';
 import { lastChecked } from '../state/app';
@@ -13,6 +13,8 @@ import { GradientButton, type as text } from './ui';
 
 const STEPS = ['🔍 Procurando novidades...', '🕐 Conferindo horários e endereços...', '📍 Organizando por bairro...'];
 const STEP_MS = 650;
+/** Arrastar mais que isso fecha o painel. */
+const CLOSE_AFTER = 110;
 
 type Result = { kind: 'loading' } | { kind: 'error' } | { kind: 'done'; fresh: Place[]; firstTime: boolean };
 
@@ -20,6 +22,16 @@ export function NewPlacesSheet({ onClose }: { onClose: () => void }) {
   const insets = useSafeAreaInsets();
   const queryClient = useQueryClient();
   const [step, setStep] = useState(0);
+  const [drag] = useState(() => new Animated.Value(0));
+  const pan = useMemo(() => {
+    const settle = () => Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start();
+    return PanResponder.create({
+      onMoveShouldSetPanResponder: (_, { dx, dy }) => dy > 6 && dy > Math.abs(dx),
+      onPanResponderMove: (_, { dy }) => drag.setValue(Math.max(0, dy)),
+      onPanResponderRelease: (_, { dy }) => (dy > CLOSE_AFTER ? onClose() : settle()),
+      onPanResponderTerminate: settle,
+    });
+  }, [drag, onClose]);
   const [result, setResult] = useState<Result>({ kind: 'loading' });
 
   useEffect(() => {
@@ -46,7 +58,7 @@ export function NewPlacesSheet({ onClose }: { onClose: () => void }) {
   return (
     <Modal transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <Pressable style={styles.dim} onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" />
-      <View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
+      <Animated.View {...pan.panHandlers} style={[styles.sheet, { paddingBottom: insets.bottom + 20, transform: [{ translateY: drag }] }]}>
         <View style={styles.handle} />
         {finished ? (
           <Outcome result={result} onOpen={onClose} />
@@ -65,7 +77,7 @@ export function NewPlacesSheet({ onClose }: { onClose: () => void }) {
           </>
         )}
         {finished && <GradientButton label="Ver a lista" onPress={onClose} colors={gradients.verify} style={{ marginTop: 14 }} />}
-      </View>
+      </Animated.View>
       {finished && result.kind === 'done' && result.fresh.length > 0 && <Confetti />}
     </Modal>
   );

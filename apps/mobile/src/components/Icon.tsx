@@ -25,10 +25,11 @@ const shapes: Record<string, ReactNode> = {
   plus: <Path d="M12 5v14M5 12h14" />,
   close: <Path d="M6 6l12 12M18 6 6 18" />,
   mic: <Path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" />,
+  bell: <Path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15L6 16ZM10 21h4" />,
   check: <Path d="m5 12.5 4.5 4.5L19 7.5" />,
 };
 
-export type IconName = 'compass' | 'map' | 'heart' | 'search' | 'refresh' | 'navigate' | 'share' | 'back' | 'close' | 'plus' | 'check' | 'mic';
+export type IconName = 'compass' | 'map' | 'heart' | 'search' | 'refresh' | 'navigate' | 'share' | 'back' | 'close' | 'plus' | 'check' | 'mic' | 'bell';
 
 interface Props {
   name: IconName;

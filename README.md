@@ -69,6 +69,10 @@ A verificação é feita no aplicativo: quem chamar a API por fora dele, com uma
 
 É agendado no próprio aparelho, sem Firebase: sexta às 18h ou, se já passou, sábado às 8h. O Android pode atrasar alguns minutos.
 
+## Avisos
+
+A central de avisos (`packages/shared/src/notices.ts`) é montada no aparelho, com o que o app já carregou: lugares publicados depois da primeira abertura, chuva prevista e roteiro salvo. Não envia notificações com o app fechado; só o lembrete do roteiro faz isso.
+
 ## Previsão do tempo
 
 `/weather` consulta o [Open-Meteo](https://open-meteo.com) para o centro de Porto Alegre, sem chave e com cache de meia hora. O acesso gratuito é para uso não comercial, e o crédito precisa continuar visível no app.

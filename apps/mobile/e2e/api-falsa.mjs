@@ -6,6 +6,8 @@ import { createServer } from 'node:http';
 const url = new URL('../../../packages/shared/test/fixtures/kit-places.json', import.meta.url);
 const places = JSON.parse(await readFile(url, 'utf8')).map(({ distanceKm, ...place }, i) => ({
   ...place,
+  // Um lugar com posição conhecida basta para testar o tempo do trajeto.
+  ...(place.name === 'Parque Germânia' && { lat: -30.022, lng: -51.158 }),
   rating: i % 3 === 0 ? null : place.rating,
   reviewCount: i % 3 === 0 ? 0 : place.reviewCount,
   publishedAt: new Date(Date.now() - (i < 2 ? 1 : 40) * 86_400_000).toISOString(),

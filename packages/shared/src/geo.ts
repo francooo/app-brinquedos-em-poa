@@ -50,3 +50,21 @@ export function mapPosition({ lat, lng }: Coordinates): { mapX: number; mapY: nu
   const round = (n: number) => Math.round(n * 10) / 10;
   return { mapX: round(interpolate(lng, X_STOPS)), mapY: round(interpolate(lat, Y_STOPS)) };
 }
+
+/** As ruas alongam o caminho em relação à linha reta. */
+const DETOUR = 1.3;
+const WALK_UP_TO_KM = 1.5;
+const WALK_KMH = 4.5;
+const CAR_KMH = 25;
+const PARKING_MIN = 3;
+/** Mais longe que isso há estrada, e a conta da cidade não vale. */
+const MAX_TRIP_KM = 40;
+
+/** Tempo aproximado, sem trânsito nem rota real. `null` quando a conta não faria sentido. */
+export function estimateTrip(straightKm: number): { mode: 'walk' | 'car'; minutes: number } | null {
+  if (straightKm > MAX_TRIP_KM) return null;
+  const km = straightKm * DETOUR;
+  const walking = km <= WALK_UP_TO_KM;
+  const minutes = walking ? (km / WALK_KMH) * 60 : PARKING_MIN + (km / CAR_KMH) * 60;
+  return { mode: walking ? 'walk' : 'car', minutes: Math.max(1, Math.round(minutes)) };
+}

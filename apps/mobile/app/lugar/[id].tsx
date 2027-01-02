@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, Linking, Share, StyleSheet, Text, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedRef, useAnimatedStyle, useScrollOffset } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBurst } from '../../src/components/Burst';
 import { Cover } from '../../src/components/Cover';
 import { FavoriteButton } from '../../src/components/FavoriteButton';
 import { Icon } from '../../src/components/Icon';
@@ -12,6 +13,7 @@ import { placeArea } from '../../src/components/PlaceCard';
 import { NewBadge, PriceBadge } from '../../src/components/PriceBadge';
 import { Reviews, useReport } from '../../src/components/Reviews';
 import { useToast } from '../../src/components/Toast';
+import { TripTime } from '../../src/components/TripTime';
 import { EmptyState, GradientButton, Press, Tag, type as text } from '../../src/components/ui';
 import { useAccount } from '../../src/hooks/useAccount';
 import { usePlaces } from '../../src/hooks/usePlaces';
@@ -35,6 +37,7 @@ export default function PlaceDetails() {
   const toast = useToast();
   const { places, isPending } = usePlaces();
   const report = useReport();
+  const [sparkles, sparkle] = useBurst();
   const { data: account } = useAccount();
   const [now] = useState(() => Date.now());
   const place = places.find((p) => p.id === id);
@@ -67,7 +70,10 @@ export default function PlaceDetails() {
   ] as const;
 
   const open = () => Linking.openURL(directionsUrl(place)).catch(() => toast('🧭 Não deu para abrir o mapa neste aparelho.'));
-  const share = () => Share.share({ message: shareMessage(place) }).catch(() => toast('Não deu para compartilhar agora.'));
+  const share = () => {
+    sparkle();
+    return Share.share({ message: shareMessage(place) }).catch(() => toast('Não deu para compartilhar agora.'));
+  };
 
   return (
     <View style={{ flex: 1 }}>
@@ -102,6 +108,8 @@ export default function PlaceDetails() {
             ))}
           </View>
 
+          <TripTime place={place} />
+
           <Text style={[text.section, { marginTop: 22, marginBottom: 8 }]} accessibilityRole="header">
             Estrutura do lugar
           </Text>
@@ -132,6 +140,7 @@ export default function PlaceDetails() {
         <Press onPress={() => void share()} accessibilityLabel={`Compartilhar ${place.name}`} style={styles.share}>
           <Icon name="share" size={18} color="#6D28D9" />
           <Text style={styles.shareText}>Compartilhar</Text>
+          {sparkles}
         </Press>
       </View>
     </View>
