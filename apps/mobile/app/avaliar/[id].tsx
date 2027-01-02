@@ -4,6 +4,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { api, errorMessage } from '../../src/api';
+import { useCelebrate } from '../../src/components/Celebration';
 import { Field, goBack, Input, LinkRow, Screen } from '../../src/components/Form';
 import { useReviews } from '../../src/components/Reviews';
 import { useToast } from '../../src/components/Toast';
@@ -39,17 +40,19 @@ export default function ReviewScreen() {
 function ReviewForm({ placeId, mine }: { placeId: string; mine: Review | undefined }) {
   const queryClient = useQueryClient();
   const toast = useToast();
+  const celebrate = useCelebrate();
   const [stars, setStars] = useState(mine?.stars ?? 0);
   const [comment, setComment] = useState(mine?.comment ?? '');
   const [busy, setBusy] = useState(false);
 
-  const act = async (work: () => Promise<void>, message: string) => {
+  const act = async (work: () => Promise<void>, message: string, party = false) => {
     setBusy(true);
     try {
       await work();
       void queryClient.invalidateQueries({ queryKey: ['reviews', placeId] });
       void queryClient.invalidateQueries({ queryKey: ['places'] });
       toast(message);
+      if (party) celebrate();
       goBack();
     } catch (error) {
       toast(errorMessage(error));
@@ -81,7 +84,7 @@ function ReviewForm({ placeId, mine }: { placeId: string; mine: Review | undefin
       <GradientButton
         label={busy ? 'Enviando...' : 'Publicar avaliação'}
         disabled={busy || stars === 0}
-        onPress={() => void act(() => api.saveReview(placeId, { stars, comment: comment.trim() || null }), '⭐ Avaliação publicada! Obrigado!')}
+        onPress={() => void act(() => api.saveReview(placeId, { stars, comment: comment.trim() || null }), '⭐ Avaliação publicada! Obrigado!', true)}
         style={{ marginTop: 24 }}
       />
       {mine && !busy && <LinkRow label="Apagar minha avaliação" danger onPress={() => void act(() => api.deleteReview(placeId), 'Avaliação apagada.')} />}

@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Appear } from '../src/components/Appear';
 import { GradientButton, Press, type as text } from '../src/components/ui';
 import { lastChecked, onboarded } from '../src/state/app';
 import { colors, fonts, radii } from '../src/theme/tokens';
@@ -33,13 +33,15 @@ export default function Welcome() {
         <Text style={styles.skipText}>Pular</Text>
       </Press>
       <ScrollView contentContainerStyle={styles.content}>
-        <Animated.View key={index} entering={FadeIn.duration(300)} accessibilityLiveRegion="polite">
-          <Text style={styles.emoji}>{slide.emoji}</Text>
-          <Text style={styles.title} accessibilityRole="header">
-            {slide.title}
-          </Text>
-          <Text style={[text.body, styles.body]}>{slide.body}</Text>
-        </Animated.View>
+        <View accessibilityLiveRegion="polite">
+          <Appear key={index}>
+            <Text style={styles.emoji}>{slide.emoji}</Text>
+            <Text style={styles.title} accessibilityRole="header">
+              {slide.title}
+            </Text>
+            <Text style={[text.body, styles.body]}>{slide.body}</Text>
+          </Appear>
+        </View>
         <View style={styles.dots} accessible accessibilityLabel={`Tela ${index + 1} de ${SLIDES.length}`}>
           {SLIDES.map((s, i) => (
             <View key={s.title} style={[styles.dot, i === index && styles.dotOn]} />

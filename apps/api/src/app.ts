@@ -1,4 +1,4 @@
-import type { HealthResponse, Place } from '@brinca/shared';
+import type { HealthResponse, Place, WeatherDay } from '@brinca/shared';
 import { and, avg, count, desc, eq, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { createCommunityRoutes } from './account/community';
@@ -21,9 +21,10 @@ export interface AppOptions {
   verifyGoogle?: VerifyGoogle;
   findAddress?: FindAddress;
   privacyContact?: string;
+  forecast?: () => Promise<WeatherDay[]>;
 }
 
-export function createApp(db: Db, { curatorToken, cronSecret, discover, verifyGoogle, findAddress, privacyContact }: AppOptions = {}) {
+export function createApp(db: Db, { curatorToken, cronSecret, discover, verifyGoogle, findAddress, privacyContact, forecast }: AppOptions = {}) {
   const app = new Hono();
 
   app.get('/curadoria', curationPage);
@@ -87,6 +88,20 @@ export function createApp(db: Db, { curatorToken, cronSecret, discover, verifyGo
     }));
     c.header('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     return c.json({ places: result });
+  });
+
+  app.get('/weather', async (c) => {
+    try {
+      if (!forecast) throw new Error('previsão não configurada');
+      const days = await forecast();
+      // Uma consulta a cada meia hora atende todo mundo; se a fonte cair, a última previsão ainda serve.
+      c.header('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=21600');
+      return c.json({ days });
+    } catch (error) {
+      console.error('weather: previsão indisponível', error);
+      c.header('Cache-Control', 'no-store');
+      return c.json({ error: 'unavailable', message: 'A previsão do tempo não está disponível agora.' }, 503);
+    }
   });
 
   app.notFound((c) => c.json({ error: 'not_found' }, 404));

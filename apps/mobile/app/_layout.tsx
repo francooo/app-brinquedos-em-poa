@@ -10,6 +10,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { useFavoritesSync } from '../src/account';
+import { CelebrationProvider } from '../src/components/Celebration';
 import { ToastProvider } from '../src/components/Toast';
 import { LocationProvider } from '../src/hooks/useLocation';
 import { loadState } from '../src/state/app';
@@ -51,12 +52,14 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <LocationProvider>
         <ToastProvider>
-          <FavoritesSync />
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }}>
-            <Stack.Screen name="(tabs)" />
-            <Stack.Screen name="boas-vindas" options={{ animation: 'fade' }} />
-            <Stack.Screen name="lugar/[id]" options={{ animation: 'slide_from_right' }} />
-          </Stack>
+          <CelebrationProvider>
+            <FavoritesSync />
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }}>
+              <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="boas-vindas" options={{ animation: 'fade' }} />
+              <Stack.Screen name="lugar/[id]" options={{ animation: 'slide_from_right' }} />
+            </Stack>
+          </CelebrationProvider>
         </ToastProvider>
       </LocationProvider>
     </PersistQueryClientProvider>

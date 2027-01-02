@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildWeekendPlan, filterPlaces, inCollection, placeSchema, type PlaceWithDistance } from '../src';
+import {
+  buildWeekendPlan, describeWeather, filterPlaces, inCollection, isRainy, nextForSlot, placeSchema, type PlaceWithDistance, rankForPlan, spokenQuery,
+  weekendOf,
+} from '../src';
 import kit from './fixtures/kit-places.json';
 
 const places = kit as PlaceWithDistance[];
@@ -80,15 +83,81 @@ describe('inCollection', () => {
 });
 
 describe('buildWeekendPlan', () => {
+  const favoriteIds = new Set(['3', '9']);
+
   it('prioriza favoritos, reserva o plano B coberto e não repete lugar', () => {
-    const plan = buildWeekendPlan(places, new Set(['3', '9']));
+    const plan = buildWeekendPlan(places, { favoriteIds });
     expect(plan.saturdayMorning?.id).toBe('3');
     expect(plan.saturdayRain?.id).toBe('9');
     const chosen = Object.values(plan).map((p) => p?.id);
     expect(new Set(chosen).size).toBe(4);
   });
 
+  it('sem favoritos, começa pelo bairro da família e depois pelos mais perto', () => {
+    const ranked = ids(rankForPlan(places, { favoriteIds: new Set(), homeNeighborhood: 'Moinhos de Vento', seed: 'x' }));
+    expect(ranked.slice(0, 2).sort()).toEqual([2, 9]);
+    const distances = rankForPlan(places, { favoriteIds: new Set(), seed: 'x' }).map((p) => Math.floor(p.distanceKm! / 3));
+    expect(distances).toEqual([...distances].sort((a, b) => a - b));
+  });
+
+  it('varia entre semanas, mas é estável na mesma semana', () => {
+    const far = places.map((p) => ({ ...p, distanceKm: null }));
+    const week = (seed: string) => ids(rankForPlan(far, { favoriteIds: new Set(), seed }));
+    expect(week('2027-01-02')).toEqual(week('2027-01-02'));
+    expect(week('2027-01-02')).not.toEqual(week('2027-01-09'));
+  });
+
+  it('a troca percorre todas as opções sem repetir os outros horários', () => {
+    const plan = buildWeekendPlan(places, { favoriteIds });
+    const seen = new Set<string>();
+    for (let i = 0; i < 4; i++) {
+      plan.saturdayRain = nextForSlot(places, plan, 'saturdayRain', { favoriteIds });
+      seen.add(plan.saturdayRain!.id);
+    }
+    expect([...seen].sort()).toEqual(['14', '7', '8', '9']);
+    plan.sundayMorning = nextForSlot(places, plan, 'sundayMorning', { favoriteIds });
+    expect(new Set(Object.values(plan).map((p) => p?.id)).size).toBe(4);
+  });
+
   it('funciona sem lugares', () => {
-    expect(Object.values(buildWeekendPlan([], new Set()))).toEqual([null, null, null, null]);
+    const empty = buildWeekendPlan([], { favoriteIds: new Set() });
+    expect(Object.values(empty)).toEqual([null, null, null, null]);
+    expect(nextForSlot([], empty, 'saturdayRain', { favoriteIds: new Set() })).toBeNull();
+  });
+});
+
+describe('busca por palavras e por voz', () => {
+  it('aceita palavras fora de ordem e ignora ligações', () => {
+    expect(ids(filterPlaces(places, { query: 'redenção parque da' }))).toContain(1);
+    expect(filterPlaces(places, { query: 'parque inexistente' })).toHaveLength(0);
+  });
+
+  it('limpa o que foi falado', () => {
+    expect(spokenQuery(' Procurar por Parque Germânia. ')).toBe('Parque Germânia');
+    expect(spokenQuery('Moinhos de Vento')).toBe('Moinhos de Vento');
+  });
+});
+
+describe('tempo', () => {
+  const day = { date: '2027-01-02', code: 61, min: 18, max: 25, rainChance: 50 as number | null };
+
+  it('decide se é dia de chuva', () => {
+    expect(isRainy(day)).toBe(true);
+    expect(isRainy({ ...day, rainChance: 49 })).toBe(false);
+    expect(isRainy({ ...day, rainChance: null })).toBe(true);
+    expect(isRainy({ ...day, rainChance: null, code: 3 })).toBe(false);
+  });
+
+  it('descreve os códigos', () => {
+    expect([0, 2, 3, 45, 53, 61, 73, 81, 95].map((c) => describeWeather(c).emoji)).toEqual(['☀️', '🌤️', '☁️', '🌫️', '🌦️', '🌧️', '🌨️', '🌧️', '⛈️']);
+  });
+
+  it('acha o fim de semana pela data local', () => {
+    const weekend = { saturday: '2027-01-02', sunday: '2027-01-03' };
+    expect(weekendOf(new Date(2027, 0, 1, 23, 59))).toEqual(weekend);
+    expect(weekendOf(new Date(2027, 0, 2, 0, 1))).toEqual(weekend);
+    expect(weekendOf(new Date(2027, 0, 3, 23))).toEqual(weekend);
+    expect(weekendOf(new Date(2027, 0, 4))).toEqual({ saturday: '2027-01-09', sunday: '2027-01-10' });
+    expect(weekendOf(new Date(2026, 11, 28)).saturday).toBe('2027-01-02');
   });
 });

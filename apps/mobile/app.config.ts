@@ -32,6 +32,7 @@ const config: ExpoConfig = {
     // Deixa o token da sessão fora do backup automático do Android.
     'expo-secure-store',
     ['expo-location', { locationWhenInUsePermission: 'Usamos sua localização só para mostrar os lugares mais perto de você.' }],
+    ['expo-speech-recognition', { microphonePermission: 'Usamos o microfone só enquanto você busca um lugar por voz.' }],
     ['expo-splash-screen', { image: './assets/icon-foreground.png', backgroundColor: '#FFF8E7', imageWidth: 200 }],
   ],
 };

@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
+import { formatDay } from '../src/lib/dates';
 import { directionsUrl, shareMessage } from '../src/lib/links';
 import { createPersistedStore } from '../src/state/persisted';
+import { parsePlan } from '../src/state/plan';
 
 const strings = (raw: unknown) => {
   if (!Array.isArray(raw)) throw new Error('inválido');
@@ -52,4 +54,18 @@ describe('links', () => {
     expect(shareMessage(place)).toContain('Pago · R$ 10.');
     expect(shareMessage({ ...place, type: 'free', priceLabel: null })).toContain('É gratuito!');
   });
+});
+
+describe('roteiro salvo', () => {
+  it('guarda só horários conhecidos e recusa formato inválido', () => {
+    expect(parsePlan({ saturday: '2027-01-02', places: { saturdayMorning: 'a', outro: 'b', sundayMorning: 3 } })).toEqual({
+      saturday: '2027-01-02',
+      places: { saturdayMorning: 'a' },
+    });
+    for (const raw of [null, [], 'x', { saturday: 1, places: {} }, { saturday: '2027-01-02' }]) expect(parsePlan(raw)).toBeNull();
+  });
+});
+
+it('data escrita em português, sem mudar de dia pelo fuso', () => {
+  expect(formatDay('2027-01-02')).toEqual({ short: 'Sáb', long: 'Sábado, 02/01' });
 });
