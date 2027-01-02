@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { Pressable, type PressableProps, StyleSheet, Text, type TextStyle, View, type ViewStyle } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { colors, fonts, gradients, radii, shadows } from '../theme/tokens';
 
 export type GradientColors = readonly [string, string, ...string[]];
@@ -51,16 +52,25 @@ interface ChipProps {
 }
 
 export function Chip({ label, selected, onPress, palette = gradients.chip }: ChipProps) {
+  const reduced = useReducedMotion();
+  const turn = useSharedValue(0);
+  const wiggle = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value * 6}deg` }, { scale: 1 + Math.abs(turn.value) * 0.06 }] }));
+  const press = () => {
+    if (!reduced) turn.value = withSequence(withTiming(-1, { duration: 120 }), withTiming(1, { duration: 200 }), withTiming(0, { duration: 140 }));
+    onPress();
+  };
   const text = <Text style={[styles.chipText, selected && { color: colors.white }]}>{label}</Text>;
   return (
-    <Press onPress={onPress} accessibilityState={{ selected }} hitSlop={{ top: 4, bottom: 4 }}>
-      {selected ? (
-        <LinearGradient colors={palette} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.chip, { borderColor: 'transparent' }]}>
-          {text}
-        </LinearGradient>
-      ) : (
-        <View style={styles.chip}>{text}</View>
-      )}
+    <Press onPress={press} accessibilityState={{ selected }} hitSlop={{ top: 4, bottom: 4 }}>
+      <Animated.View style={wiggle}>
+        {selected ? (
+          <LinearGradient colors={palette} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.chip, { borderColor: 'transparent' }]}>
+            {text}
+          </LinearGradient>
+        ) : (
+          <View style={styles.chip}>{text}</View>
+        )}
+      </Animated.View>
     </Press>
   );
 }

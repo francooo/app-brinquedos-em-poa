@@ -1,3 +1,4 @@
+import { estimateTrip } from './geo';
 import type { Place } from './place';
 
 const NEW_FOR_DAYS = 14;
@@ -27,4 +28,10 @@ export function formatRating(rating: number): string {
 export function isNewPlace({ publishedAt }: Pick<Place, 'publishedAt'>, now: number): boolean {
   if (publishedAt === null) return false;
   return now - Date.parse(publishedAt) < NEW_FOR_DAYS * 86_400_000;
+}
+
+/** "🚗 cerca de 14 min de carro" */
+export function formatTrip(distanceKm: number | null | undefined): string | null {
+  const trip = distanceKm == null ? null : estimateTrip(distanceKm);
+  return trip && (trip.mode === 'walk' ? `🚶 cerca de ${trip.minutes} min a pé` : `🚗 cerca de ${trip.minutes} min de carro`);
 }

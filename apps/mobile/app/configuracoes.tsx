@@ -42,6 +42,7 @@ export default function Settings() {
       <Text style={text.body}>{account ? `Você entrou como ${account.name}.` : 'Você está usando o app sem conta.'}</Text>
       {!account && <LinkRow label="Entrar com o Google" onPress={() => router.push('/entrar')} />}
       <ReminderRow />
+      <LinkRow label="❓ Ajuda" onPress={() => router.push('/ajuda')} />
       <LinkRow label="🎡 Rever boas-vindas" onPress={() => router.push('/boas-vindas')} />
       <LinkRow label="🔒 Privacidade" onPress={() => void Linking.openURL(`${API_URL}/privacidade`)} />
       <LinkRow label="🗺️ Crédito do mapa: OpenStreetMap" onPress={() => void Linking.openURL('https://www.openstreetmap.org/copyright')} />
