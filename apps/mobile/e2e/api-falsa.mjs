@@ -1,4 +1,5 @@
 // Serve os lugares fictícios do kit para o teste no emulador. Nunca usada pelo app publicado.
+import { Buffer } from 'node:buffer';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 
