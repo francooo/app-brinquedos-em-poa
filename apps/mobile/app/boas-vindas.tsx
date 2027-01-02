@@ -35,7 +35,7 @@ export default function Welcome() {
       <ScrollView contentContainerStyle={styles.content}>
         <View accessibilityLiveRegion="polite">
           <Appear key={index}>
-            <Text style={styles.emoji}>{slide.emoji}</Text>
+            <Text style={styles.emoji} importantForAccessibility="no">{slide.emoji}</Text>
             <Text style={styles.title} accessibilityRole="header">
               {slide.title}
             </Text>

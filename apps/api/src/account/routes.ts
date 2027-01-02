@@ -79,7 +79,7 @@ export function createAccountRoutes(db: Db) {
     return c.json({ favorites: list.map((f) => f.id) });
   });
 
-  // Perfil, favoritos, avaliações, denúncias e sessões saem junto. Lugares sugeridos ficam, sem autoria.
+  // Perfil, favoritos, fotos, avaliações, denúncias e sessões saem junto. Lugares sugeridos ficam, sem autoria.
   app.delete('/', async (c) => {
     await db.delete(users).where(eq(users.id, c.get('user').id));
     return c.body(null, 204);

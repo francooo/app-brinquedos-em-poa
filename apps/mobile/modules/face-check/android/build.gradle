@@ -1,0 +1,20 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'br.com.brincapoa'
+version = '0.1.0'
+
+android {
+  namespace "br.com.brincapoa.facecheck"
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+  }
+}
+
+dependencies {
+  // Versão com o modelo dentro do app: funciona sem baixar nada.
+  implementation 'com.google.mlkit:face-detection:16.1.7'
+}

@@ -53,6 +53,13 @@ appId: br.com.brincapoa.app
 - extendedWaitUntil:
     visible: '✅ Roteiro salvo neste aparelho'
     timeout: 5000
+- scrollUntilVisible:
+    element: 'Lembrete do roteiro'
+- tapOn: 'Lembrete do roteiro'
+- extendedWaitUntil:
+    visible: { text: 'Lembrete do roteiro', checked: true }
+    timeout: 10000
+- takeScreenshot: 21-lembrete
 - tapOn: 'Voltar'
 # Modo chuva: vale para o mapa e para a lista.
 - tapOn: 'Mapa'
@@ -123,6 +130,26 @@ appId: br.com.brincapoa.app
     element: 'Pracinha do Percurso.*'
     centerElement: true
 - tapOn: 'Pracinha do Percurso.*'
+# Fotos: a primeira tem um rosto e é recusada; a segunda é publicada.
+- scrollUntilVisible:
+    element: '📷 Adicionar foto'
+    centerElement: true
+- tapOn: '📷 Adicionar foto'
+- extendedWaitUntil:
+    visible: 'Encontramos um rosto'
+    timeout: 20000
+- takeScreenshot: 22-foto-recusada
+- tapOn: '(?i)OK'
+- tapOn: '📷 Adicionar foto'
+- extendedWaitUntil:
+    visible: 'Publicar foto'
+    timeout: 20000
+- takeScreenshot: 23-foto-previa
+- tapOn: 'Publicar foto'
+- extendedWaitUntil:
+    visible: 'Abrir foto 1 de 1, sua'
+    timeout: 15000
+- takeScreenshot: 24-foto-publicada
 - scrollUntilVisible:
     element: '⭐ Avaliar este lugar'
 - tapOn: '⭐ Avaliar este lugar'

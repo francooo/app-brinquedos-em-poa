@@ -53,7 +53,7 @@ export const suggestionSchema = z
   .refine((p) => p.ageMin === null || p.ageMax === null || p.ageMin <= p.ageMax, 'A idade mínima é maior que a máxima.');
 export const suggestionResponseSchema = z.object({ id: z.string() });
 
-export const reportSchema = z.object({ kind: z.enum(['review', 'place']), id: z.uuid() });
+export const reportSchema = z.object({ kind: z.enum(['review', 'place', 'photo']), id: z.uuid() });
 
 export type AgeRange = (typeof AGE_RANGES)[number];
 export type Profile = z.output<typeof profileSchema>;

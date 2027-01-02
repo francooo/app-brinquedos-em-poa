@@ -57,6 +57,18 @@ Na tela de consentimento, a política de privacidade é `/privacidade`, na API. 
 
 Sugestões de lugares são publicadas na hora, depois de conferir o endereço no OpenStreetMap, com limite de 3 por dia. Avaliações e lugares sugeridos saem do ar com 3 denúncias de pessoas diferentes.
 
+## Fotos
+
+O aparelho procura rostos na foto antes do envio (ML Kit, em `apps/mobile/modules/face-check`) e recusa as que têm algum. A API confere que é um JPEG, remove a localização e os outros metadados e guarda no próprio banco (tabela `photos`). Limite de 10 envios por dia; três denúncias apagam a foto.
+
+As fotos podem ocupar até 300 MB (`MAX_TOTAL_BYTES`, em `apps/api/src/photos/routes.ts`), para nunca encherem o banco e pararem o resto do app. Ao chegar no limite, só o envio de fotos é recusado.
+
+A verificação é feita no aplicativo: quem chamar a API por fora dele, com uma conta, consegue pular essa etapa. Nesse caso, restam as denúncias.
+
+## Lembrete do roteiro
+
+É agendado no próprio aparelho, sem Firebase: sexta às 18h ou, se já passou, sábado às 8h. O Android pode atrasar alguns minutos.
+
 ## Previsão do tempo
 
 `/weather` consulta o [Open-Meteo](https://open-meteo.com) para o centro de Porto Alegre, sem chave e com cache de meia hora. O acesso gratuito é para uso não comercial, e o crédito precisa continuar visível no app.

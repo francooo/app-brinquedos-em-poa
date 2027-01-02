@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Cover } from '../../src/components/Cover';
 import { FavoriteButton } from '../../src/components/FavoriteButton';
 import { Icon } from '../../src/components/Icon';
+import { Photos } from '../../src/components/Photos';
 import { placeArea } from '../../src/components/PlaceCard';
 import { NewBadge, PriceBadge } from '../../src/components/PriceBadge';
 import { Reviews, useReport } from '../../src/components/Reviews';
@@ -115,6 +116,7 @@ export default function PlaceDetails() {
               <Text style={styles.reportText}>Lugar sugerido por uma família. Algo errado? Denunciar</Text>
             </Press>
           )}
+          <Photos placeId={place.id} />
           <Reviews placeId={place.id} />
         </View>
       </Animated.ScrollView>

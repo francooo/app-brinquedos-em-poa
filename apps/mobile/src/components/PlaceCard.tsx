@@ -1,4 +1,4 @@
-import { formatAge, formatDistance, formatRating, isNewPlace, type PlaceWithDistance } from '@brinca/shared';
+import { formatAge, formatDistance, formatPrice, formatRating, isNewPlace, type PlaceWithDistance } from '@brinca/shared';
 import { router } from 'expo-router';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -15,6 +15,7 @@ export const PlaceCard = memo(function PlaceCard({ place, now }: { place: PlaceW
     <View style={[styles.card, shadows.card]}>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={describe(place, isNewPlace(place, now))}
         accessibilityHint="Abre os detalhes"
         onPress={() => openPlace(place.id)}
         style={({ pressed }) => pressed && { opacity: 0.92 }}
@@ -48,6 +49,14 @@ export const PlaceCard = memo(function PlaceCard({ place, now }: { place: PlaceW
     </View>
   );
 });
+
+/** O cartão inteiro é um botão: o leitor de tela recebe uma frase, sem os emojis. */
+function describe(place: PlaceWithDistance, fresh: boolean): string {
+  return [
+    place.name, fresh && 'Novo', formatPrice(place), placeArea(place), place.rating !== null && `Nota ${formatRating(place.rating)}`,
+    ...cardTags(place).map(({ label }) => label.slice(label.indexOf(' ') + 1)),
+  ].filter(Boolean).join('. ');
+}
 
 export function placeArea(place: PlaceWithDistance): string {
   return place.distanceKm == null ? place.neighborhood : `${place.neighborhood} · ${formatDistance(place.distanceKm)}`;

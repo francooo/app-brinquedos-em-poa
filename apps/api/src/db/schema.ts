@@ -1,7 +1,7 @@
 import type { Place } from '@brinca/shared';
 import { sql } from 'drizzle-orm';
 import {
-  boolean, check, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid,
+  boolean, check, customType, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid,
 } from 'drizzle-orm/pg-core';
 
 export const placeStatus = pgEnum('place_status', ['pending', 'published', 'rejected']);
@@ -9,10 +9,10 @@ export const placeType = pgEnum('place_type', ['free', 'paid']);
 export const placeOrigin = pgEnum('place_origin', ['discovery', 'community', 'team']);
 export const zone = pgEnum('zone', ['centro', 'norte', 'sul', 'leste']);
 export const userRole = pgEnum('user_role', ['family', 'curator']);
-export const moderationStatus = pgEnum('moderation_status', ['pending', 'approved', 'rejected']);
 
 const id = () => uuid('id').primaryKey().defaultRandom();
 const at = (name: string) => timestamp(name, { withTimezone: true });
+const bytes = customType<{ data: Buffer }>({ dataType: () => 'bytea' });
 const createdAt = () => at('created_at').notNull().defaultNow();
 
 export const users = pgTable('users', {
@@ -134,18 +134,17 @@ export const reports = pgTable(
   (t) => [primaryKey({ columns: [t.targetId, t.userId] })],
 );
 
-/** Toda foto nasce pendente: pode mostrar crianças. */
+/** A imagem fica aqui mesmo: apagar a linha apaga a foto. Ao listar, não selecione `jpeg`. */
 export const photos = pgTable(
   'photos',
   {
     id: id(),
     placeId: uuid('place_id').notNull().references(() => places.id, { onDelete: 'cascade' }),
     userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
-    url: text('url').notNull(),
-    status: moderationStatus('status').notNull().default('pending'),
+    jpeg: bytes('jpeg').notNull(),
     createdAt: createdAt(),
   },
-  (t) => [index('photos_place_status_idx').on(t.placeId, t.status)],
+  (t) => [index('photos_place_idx').on(t.placeId, t.createdAt), index('photos_user_idx').on(t.userId)],
 );
 
 export const pushTokens = pgTable('push_tokens', {

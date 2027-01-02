@@ -45,17 +45,17 @@ export function NewPlacesSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <Modal transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
-      <Pressable style={styles.dim} onPress={onClose} accessibilityLabel="Fechar" />
+      <Pressable style={styles.dim} onPress={onClose} accessibilityRole="button" accessibilityLabel="Fechar" />
       <View style={[styles.sheet, { paddingBottom: insets.bottom + 20 }]}>
         <View style={styles.handle} />
         {finished ? (
           <Outcome result={result} onOpen={onClose} />
         ) : (
           <>
-            <Text style={styles.emoji}>🔭</Text>
+            <Text style={styles.emoji} importantForAccessibility="no">🔭</Text>
             <Text style={styles.title}>Verificando lugares novos</Text>
             {STEPS.map((label, i) => (
-              <View key={label} style={styles.step}>
+              <View key={label} style={styles.step} accessible accessibilityLabel={`${label} ${i < step ? 'Pronto' : ''}`}>
                 <View style={[styles.dot, i < step && { backgroundColor: '#15803D' }]}>
                   {i < step ? <Icon name="check" size={14} color={colors.white} /> : <Text style={styles.number}>{i + 1}</Text>}
                 </View>
@@ -100,8 +100,8 @@ function Outcome({ result, onOpen }: { result: Result; onOpen: () => void }) {
 function Message({ emoji, title, body }: { emoji: string; title: string; body: string }) {
   return (
     <View accessibilityLiveRegion="polite">
-      <Text style={styles.emoji}>{emoji}</Text>
-      <Text style={styles.title}>{title}</Text>
+      <Text style={styles.emoji} importantForAccessibility="no">{emoji}</Text>
+      <Text style={styles.title} accessibilityRole="header">{title}</Text>
       <Text style={[text.body, { textAlign: 'center', marginBottom: 12 }]}>{body}</Text>
     </View>
   );

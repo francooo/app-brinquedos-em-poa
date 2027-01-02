@@ -1,4 +1,5 @@
 // Serve os lugares fictícios do kit para o teste no emulador. Nunca usada pelo app publicado.
+import { Buffer } from 'node:buffer';
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 
@@ -13,7 +14,7 @@ const places = JSON.parse(await readFile(url, 'utf8')).map(({ distanceKm, ...pla
 // Uma conta só, em memória: basta para o percurso. As regras reais são testadas na API.
 const TOKEN = 'sessao-do-percurso';
 let account;
-const reset = () => (account = { profile: { ageRanges: [], homeNeighborhood: null }, favorites: new Set(), reviews: new Map() });
+const reset = () => (account = { profile: { ageRanges: [], homeNeighborhood: null }, favorites: new Set(), reviews: new Map(), photos: [] });
 reset();
 
 // Hoje com chuva, para o aviso aparecer na tela inicial.
@@ -43,6 +44,18 @@ const routes = {
     return { id: 'sugerido' };
   },
 };
+// Imagens escolhidas "na galeria" durante o percurso: uma com rosto e outra sem.
+const images = {
+  'GET /e2e/rosto.png': process.env.FOTO_COM_ROSTO,
+  'GET /e2e/parque.png': new URL('../assets/icon.png', import.meta.url),
+};
+const photoRoute = /^(GET|POST) \/places\/([^/]+)\/photos$/;
+const handlePhotos = (method, placeId, body) => {
+  const list = account.photos;
+  if (method === 'GET') return { photos: list.filter((p) => p.placeId === placeId).map(({ id }) => ({ id, createdAt: new Date().toISOString(), mine: true })) };
+  list.push({ id: `f${list.length}`, placeId, data: Buffer.from(body.image, 'base64') });
+  return { id: `f${list.length - 1}` };
+};
 const reviewRoute = /^(GET|PUT|DELETE) \/places\/([^/]+)\/reviews?$/;
 const handleReview = (method, id, body) => {
   if (method === 'PUT') account.reviews.set(id, { id: `r-${id}`, author: 'Ana', createdAt: new Date().toISOString(), mine: true, ...body });
@@ -55,14 +68,17 @@ createServer(async (req, res) => {
   let raw = '';
   for await (const chunk of req) raw += chunk;
   const body = raw ? JSON.parse(raw) : undefined;
+  const image = images[key] ? await readFile(images[key]) : account.photos.find((p) => key === `GET /photos/${p.id}`)?.data;
+  if (image) return res.writeHead(200, { 'Content-Type': key.startsWith('GET /e2e') ? 'image/png' : 'image/jpeg' }).end(image);
+  const photo = photoRoute.exec(key);
   const review = reviewRoute.exec(key);
-  const signed = key.includes('/me') || key.endsWith('/review') || key.includes('/suggestions');
+  const signed = key.includes('/me') || key.endsWith('/review') || photo?.[1] === 'POST' || key.includes('/suggestions');
   const reply = (status, data) => {
     res.writeHead(status, { 'Content-Type': 'application/json' });
     res.end(data === null ? undefined : JSON.stringify(data));
   };
   if (signed && req.headers.authorization !== `Bearer ${TOKEN}`) return reply(401, { error: 'unauthorized' });
-  if (!review && !routes[key]) return reply(404, { error: 'not_found' });
-  const data = review ? handleReview(review[1], review[2], body) : routes[key](body);
+  if (!photo && !review && !routes[key]) return reply(404, { error: 'not_found' });
+  const data = photo ? handlePhotos(photo[1], photo[2], body) : review ? handleReview(review[1], review[2], body) : routes[key](body);
   return reply(data === null ? 204 : 200, data);
 }).listen(3333, () => console.log('API falsa na porta 3333'));
