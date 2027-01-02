@@ -33,7 +33,7 @@ describe('sessão no cliente', () => {
   const auth = () => ({ token: () => 'abc', onExpired: vi.fn() });
 
   it('envia o token só onde é preciso', async () => {
-    const fetcher = vi.fn<typeof fetch>(async () => Response.json({ places: [], reviews: [] }));
+    const fetcher = vi.fn(async (_url: unknown, _init?: RequestInit) => Response.json({ places: [], reviews: [] }));
     const api = createApi('https://api.test', fetcher, auth());
     await api.places();
     await api.reviews('1');

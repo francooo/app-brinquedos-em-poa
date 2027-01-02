@@ -51,7 +51,7 @@ appId: br.com.brincapoa.app
 - tapOn: 'Perfil da família'
 - assertVisible: 'Entre para criar seu perfil'
 - tapOn: 'Entrar'
-- assertVisible: 'Seu e-mail não fica com a gente.*'
+- assertVisible: 'Guardamos só o seu nome.*'
 - takeScreenshot: 10-entrar
 - tapOn: 'Entrar com o Google'
 - extendedWaitUntil:
@@ -72,10 +72,11 @@ appId: br.com.brincapoa.app
 - assertVisible: '🏡 Moinhos de Vento'
 - takeScreenshot: 12-explorar-com-conta
 - tapOn: 'Sugerir um lugar'
-- tapOn: 'Nome do lugar'
+# O primeiro é o rótulo; o segundo, o campo.
+- tapOn: { text: 'Nome do lugar', index: 1 }
 - inputText: 'Pracinha do Percurso'
 - hideKeyboard
-- tapOn: 'Endereço'
+- tapOn: { text: 'Endereço', index: 1 }
 - inputText: 'Rua de Teste 10'
 - hideKeyboard
 - takeScreenshot: 13-sugerir

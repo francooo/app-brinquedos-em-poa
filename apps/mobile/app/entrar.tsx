@@ -51,7 +51,7 @@ export default function SignIn() {
         style={{ marginTop: 26 }}
       />
       <Text style={[text.body, styles.small]}>
-        Guardamos só o seu nome e o identificador da conta. Seu e-mail não fica com a gente. Explorar e usar o mapa não exige conta.
+        Guardamos só o seu nome e o identificador da conta. Seu e-mail não fica com a gente. Explorar e usar o mapa não exigem conta.
       </Text>
       <Press accessibilityRole="link" onPress={() => void Linking.openURL(`${API_URL}/privacidade`)} style={styles.privacy}>
         <Text style={styles.privacyText}>Como cuidamos dos seus dados</Text>

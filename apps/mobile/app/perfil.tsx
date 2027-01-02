@@ -29,7 +29,7 @@ export default function ProfileScreen() {
     <Screen title="Perfil da família 🏡">
       {!signedIn ? (
         <EmptyState emoji="🦊" title="Entre para criar seu perfil" text="Salve as idades das crianças e seu bairro, e leve seus favoritos para outro aparelho.">
-          <GradientButton label="Entrar" compact onPress={() => openSigned('/perfil')} />
+          <GradientButton label="Entrar" compact onPress={() => router.push('/entrar')} />
         </EmptyState>
       ) : data ? (
         <ProfileForm account={data} />

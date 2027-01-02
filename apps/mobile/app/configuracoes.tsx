@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Linking, Text } from 'react-native';
-import { deleteAccount, openSigned, signOut } from '../src/account';
+import { deleteAccount, signOut } from '../src/account';
 import { API_URL, errorMessage } from '../src/api';
 import { LinkRow, Screen } from '../src/components/Form';
 import { useToast } from '../src/components/Toast';
@@ -39,7 +39,7 @@ export default function Settings() {
   return (
     <Screen title="Configurações ⚙️">
       <Text style={text.body}>{account ? `Você entrou como ${account.name}.` : 'Você está usando o app sem conta.'}</Text>
-      {!account && <LinkRow label="Entrar com o Google" onPress={() => openSigned('/perfil')} />}
+      {!account && <LinkRow label="Entrar com o Google" onPress={() => router.push('/entrar')} />}
       <LinkRow label="🎡 Rever boas-vindas" onPress={() => router.push('/boas-vindas')} />
       <LinkRow label="🔒 Privacidade" onPress={() => void Linking.openURL(`${API_URL}/privacidade`)} />
       <LinkRow label="🗺️ Crédito do mapa: OpenStreetMap" onPress={() => void Linking.openURL('https://www.openstreetmap.org/copyright')} />
